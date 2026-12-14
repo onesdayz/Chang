@@ -35,9 +35,15 @@ public/          이미지, 파비콘 등 정적 파일
 ## 다국어
 
 - 한국어가 기본이며 `/`, 중국어는 `/zh/` 경로입니다.
-- 문구는 `src/i18n/ui.ts`에서 함께 관리합니다.
+- 메뉴 등 짧은 문구는 `src/i18n/ui.ts`, 본문은 `src/i18n/content.ts`에서 관리합니다 (출처: 회사소개서 2027).
+
+## 아직 채워야 할 내용 (TODO)
+
+- 문의 이메일: `src/i18n/content.ts`의 `CONTACT_EMAIL`
+- 본사·지사 주소와 연락처: `src/components/Home.astro` 문의 섹션
+- 협업 브랜드 로고: `public/images/brands/`에 넣고 `Home.astro` 협업 브랜드 섹션 교체
 
 ## 참고
 
-- 중국 본토 접속을 고려해 Google Fonts 등 구글 서비스는 쓰지 않고, 폰트는 셀프호스팅합니다.
+- 중국 본토 접속을 고려해 Google Fonts 등 구글 서비스는 쓰지 않고, 폰트(Pretendard)는 npm 패키지로 함께 배포해 셀프호스팅합니다.
 - 배포 도메인이 정해지면 `astro.config.mjs`의 `site`를 바꿔 주세요.

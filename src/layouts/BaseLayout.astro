@@ -19,9 +19,14 @@ const htmlLang = lang === 'zh' ? 'zh-Hans' : 'ko';
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" hreflang="ko" href={new URL('/', Astro.site)} />
     <link rel="alternate" hreflang="zh-Hans" href={new URL('/zh/', Astro.site)} />
-    <title>{title ? `${title} | ${t('site.title')}` : t('site.title')}</title>
+    <meta name="description" content={t('site.description')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t('site.title')} />
+    <meta property="og:description" content={t('site.description')} />
+    <meta property="og:image" content={new URL('/images/logos/chang.png', Astro.site)} />
+    <title>{title ? `${title} | ${t('site.title')}` : `${t('site.title')} | ${t('hero.tagline')}`}</title>
   </head>
-  <body class="font-sans text-neutral-900 antialiased">
+  <body class="bg-white font-sans text-neutral-800 antialiased">
     <Header lang={lang} />
     <main>
       <slot />
