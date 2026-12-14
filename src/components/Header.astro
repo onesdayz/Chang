@@ -1,16 +1,17 @@
 ---
 import { type Lang, languages, useTranslations } from '../i18n/ui';
+import { url } from '../lib/url';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const prefix = lang === 'ko' ? '' : `/${lang}`;
+const prefix = url(lang === 'ko' ? '' : `/${lang}`);
 const nav = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] as const;
 ---
 <header class="sticky top-0 z-50 border-b border-neutral-200/70 bg-white/85 backdrop-blur">
   <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
     <a href={`${prefix}/`} class="flex items-center" aria-label={t('site.title')}>
-      <img src="/images/logos/chang.png" alt="CHANG" width="440" height="138" class="h-8 w-auto" />
+      <img src={url('/images/logos/chang.png')} alt="CHANG" width="440" height="138" class="h-8 w-auto" />
     </a>
     <nav class="hidden gap-8 text-[15px] font-medium text-neutral-700 lg:flex">
       {nav.map((key) => <a href={`${prefix}/#${key}`} class="transition hover:text-brand">{t(`nav.${key}`)}</a>)}
@@ -21,7 +22,7 @@ const nav = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] 
           <>
             {i > 0 && <span class="mx-2 text-neutral-300">|</span>}
             <a
-              href={code === 'ko' ? '/' : `/${code}/`}
+              href={url(code === 'ko' ? '/' : `/${code}/`)}
               hreflang={code === 'zh' ? 'zh-Hans' : code}
               class={code === lang ? 'font-bold text-navy-900' : 'text-neutral-400 hover:text-neutral-700'}
             >{code === 'ko' ? 'KR' : label}</a>
