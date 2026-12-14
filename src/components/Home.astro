@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { type Lang, useTranslations } from '../i18n/ui';
-import { content, CONTACT_EMAIL } from '../i18n/content';
+import { content, brands, CONTACT_EMAIL } from '../i18n/content';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -263,11 +263,19 @@ const [b2b, tp, marketing, medical] = c.business.items;
     <h2 class="section-title">{c.brands.title}</h2>
     <p class="mt-4 text-neutral-600">{c.brands.caption}</p>
   </div>
-  <!-- TODO: 협업 브랜드 로고를 받으면 public/images/brands/ 에 넣고 아래 칸을 교체하세요 -->
-  <ul class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-    {Array.from({ length: 12 }).map(() => (
-      <li class="flex h-24 items-center justify-center rounded-xl border border-dashed border-neutral-300 text-xs text-neutral-400" data-reveal>
-        {c.brands.placeholder}
+  <div class="mt-12 rounded-2xl bg-navy-50 p-4 md:p-6" data-reveal>
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {brands.filter((b) => b.group).map((b) => (
+        <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200">
+          <img src={`/images/brands/${b.file}.png`} alt={lang === 'ko' ? b.ko : b.en} class="max-h-12 w-auto max-w-full object-contain" loading="lazy" />
+        </li>
+      ))}
+    </ul>
+  </div>
+  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+    {brands.filter((b) => !b.group).map((b) => (
+      <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200" data-reveal>
+        <img src={`/images/brands/${b.file}.png`} alt={lang === 'ko' ? b.ko : b.en} class="max-h-14 w-auto max-w-full object-contain" loading="lazy" />
       </li>
     ))}
   </ul>

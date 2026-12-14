@@ -128,7 +128,6 @@ const ko = {
     eyebrow: 'OUR PARTNERS',
     title: '협업 브랜드',
     caption: '많은 한국 브랜드가 창과 함께 중국 시장에서 성장하고 있습니다',
-    placeholder: '로고 준비 중',
   },
   why: {
     eyebrow: 'WHY CHANG',
@@ -276,7 +275,6 @@ const zh: typeof ko = {
     eyebrow: 'OUR PARTNERS',
     title: '合作品牌',
     caption: '众多韩国品牌正与 CHANG 携手在中国市场成长',
-    placeholder: 'Logo 待更新',
   },
   why: {
     eyebrow: 'WHY CHANG',
@@ -303,6 +301,24 @@ const zh: typeof ko = {
     company: 'CHANG CO., LTD.',
   },
 };
+
+// 협업 브랜드 로고 (출처: 회사소개서 2027 '협업 브랜드' 페이지). 파일: public/images/brands/
+// group: true 는 소개서에서 위쪽 상자에 따로 묶여 있던 브랜드
+export const brands = [
+  { file: 'ckd-healthcare', ko: '종근당건강', en: 'Chong Kun Dang Healthcare', group: true },
+  { file: 'lactofit', ko: '락토핏', en: 'LACTO-FIT', group: true },
+  { file: 'lactojoy', ko: '락토조이', en: 'LACTO Joy', group: true },
+  { file: 'imvita', ko: '아임비타', en: "I'mVita", group: true },
+  { file: 'iclear', ko: '아이클리어', en: 'iClear', group: true },
+  { file: 'promega', ko: '프로메가', en: 'Promega', group: true },
+  { file: 'orion', ko: '오리온', en: 'ORION', group: false },
+  { file: 'maeil', ko: '매일유업', en: 'Maeil', group: false },
+  { file: 'dayson', ko: '데이즈온', en: 'days on', group: false },
+  { file: 'extreme', ko: '익스트림', en: 'EXTREME', group: false },
+  { file: 'bnr17', ko: 'BNR17', en: 'BNR17', group: false },
+  { file: 'ever-collagen', ko: '에버콜라겐', en: 'Ever Collagen', group: false },
+  { file: 'kiklaeo', ko: '키클래오', en: 'Kiklaeo', group: false },
+];
 
 export const content: Record<Lang, typeof ko> = { ko, zh };
 

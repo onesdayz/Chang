@@ -41,7 +41,6 @@ public/          이미지, 파비콘 등 정적 파일
 
 - 문의 이메일: `src/i18n/content.ts`의 `CONTACT_EMAIL`
 - 본사·지사 주소와 연락처: `src/components/Home.astro` 문의 섹션
-- 협업 브랜드 로고: `public/images/brands/`에 넣고 `Home.astro` 협업 브랜드 섹션 교체
 
 ## 참고
 
