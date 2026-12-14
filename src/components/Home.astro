@@ -2,6 +2,7 @@
 import Icon from './Icon.astro';
 import { type Lang, useTranslations } from '../i18n/ui';
 import { content, brands, CONTACT_EMAIL } from '../i18n/content';
+import { url } from '../lib/url';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -122,7 +123,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
       {c.affiliates.items.map((a) => (
         <li class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200" data-reveal>
           <div class="flex h-28 items-center justify-center rounded-xl bg-neutral-50 p-5">
-            <img src={`/images/logos/${a.logo}.png`} alt="" width={affiliateLogo[a.logo].w} height={affiliateLogo[a.logo].h} class="max-h-full w-auto max-w-full object-contain" loading="lazy" />
+            <img src={url(`/images/logos/${a.logo}.png`)} alt="" width={affiliateLogo[a.logo].w} height={affiliateLogo[a.logo].h} class="max-h-full w-auto max-w-full object-contain" loading="lazy" />
           </div>
           <p class="mt-6 font-bold text-navy-900">{a.name}</p>
           {a.sub && <p class="mt-1 text-xs text-neutral-500">{a.sub}</p>}
@@ -267,7 +268,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
     <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {brands.filter((b) => b.group).map((b) => (
         <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200">
-          <img src={`/images/brands/${b.file}.png`} alt={lang === 'ko' ? b.ko : b.en} class="max-h-12 w-auto max-w-full object-contain" loading="lazy" />
+          <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-12 w-auto max-w-full object-contain" loading="lazy" />
         </li>
       ))}
     </ul>
@@ -275,7 +276,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
   <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
     {brands.filter((b) => !b.group).map((b) => (
       <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200" data-reveal>
-        <img src={`/images/brands/${b.file}.png`} alt={lang === 'ko' ? b.ko : b.en} class="max-h-14 w-auto max-w-full object-contain" loading="lazy" />
+        <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-14 w-auto max-w-full object-contain" loading="lazy" />
       </li>
     ))}
   </ul>
@@ -327,7 +328,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
 <footer class="bg-navy-950 py-10 text-sm text-white/60">
   <div class="mx-auto flex max-w-7xl flex-col gap-6 px-6 md:flex-row md:items-center md:justify-between">
     <div>
-      <img src="/images/logos/chang-white.png" alt="CHANG" width="455" height="138" class="h-7 w-auto" loading="lazy" />
+      <img src={url('/images/logos/chang-white.png')} alt="CHANG" width="455" height="138" class="h-7 w-auto" loading="lazy" />
       <p class="mt-4">{c.footer.company}</p>
       <p class="mt-1">© {year} CHANG CO., LTD. All rights reserved.</p>
     </div>

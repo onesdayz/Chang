@@ -42,7 +42,11 @@ public/          이미지, 파비콘 등 정적 파일
 - 문의 이메일: `src/i18n/content.ts`의 `CONTACT_EMAIL`
 - 본사·지사 주소와 연락처: `src/components/Home.astro` 문의 섹션
 
+## 배포
+
+- `main`에 올리면 GitHub Actions가 GitHub Pages(https://onesdayz.github.io/Chang/)로 자동 배포합니다 (`.github/workflows/deploy-pages.yml`).
+- 다른 서버나 자체 도메인에 올릴 때는 `SITE_URL`, `BASE_PATH` 환경변수로 주소와 하위 경로를 정합니다. 둘 다 비우면 루트(`/`) 기준으로 빌드됩니다.
+
 ## 참고
 
 - 중국 본토 접속을 고려해 Google Fonts 등 구글 서비스는 쓰지 않고, 폰트(Pretendard)는 npm 패키지로 함께 배포해 셀프호스팅합니다.
-- 배포 도메인이 정해지면 `astro.config.mjs`의 `site`를 바꿔 주세요.
