@@ -118,3 +118,18 @@ html.lenis, html.lenis body { height: auto; }
 [data-float]:nth-of-type(2n) { animation-delay: -3s; }
 @keyframes bob { 50% { transform: translateY(-10px); } }
 .hero-floor.on-dark { background-image: linear-gradient(to right, rgb(255 255 255 / .1) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / .1) 1px, transparent 1px); }
+
+/* 상단 메인: 이전 점 지구본 아트(어두운 네이비 배경) */
+.text-gradient-warm { background: linear-gradient(90deg, #fff 0%, #ffd9a0 45%, #ff7a4d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-floor--blue { background-image: linear-gradient(to right, rgb(90 169 255 / .16) 1px, transparent 1px), linear-gradient(to bottom, rgb(90 169 255 / .16) 1px, transparent 1px); }
+.hero-stars {
+  position: absolute; inset: 0; opacity: .5;
+  background-image: radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 15%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 40% 70%, #cfe3ff, transparent), radial-gradient(1px 1px at 85% 60%, #fff, transparent),
+    radial-gradient(1px 1px at 10% 80%, #cfe3ff, transparent), radial-gradient(1.5px 1.5px at 55% 40%, #fff, transparent);
+  background-size: 600px 500px;
+}
+.globe-host--dark .globe-label__dot { box-shadow: 0 0 0 4px rgb(255 255 255 / .12); }
+.globe-host--dark .globe-label__card { background: rgb(6 31 58 / .7); border: 1px solid rgb(255 255 255 / .15); box-shadow: none; color: #fff; }
+.hero .scroll-cue { background: rgb(255 255 255 / .25); }
+.hero .scroll-cue::after { background: #f5a623; }
