@@ -1,9 +1,9 @@
-// 히어로 3D 지구본: 송도 본사 → 홍콩 · 상하이 지사를 잇는 루트를 보여 줍니다.
+// 히어로 3D 로우폴리 지구본: 송도 본사 → 홍콩 · 상하이 지사를 잇는 루트를 보여 줍니다.
 // three.js 는 이 파일을 동적 import 할 때만 내려받습니다(첫 화면 로딩에 영향 없음). 외부 CDN 없음.
 import {
-  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, Group, Mesh,
-  MeshBasicMaterial, PerspectiveCamera, Points, QuadraticBezierCurve3, RingGeometry,
-  Scene, ShaderMaterial, SphereGeometry, TubeGeometry, Vector3, WebGLRenderer,
+  BufferAttribute, Color, ConeGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, IcosahedronGeometry,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, OctahedronGeometry, PerspectiveCamera, QuadraticBezierCurve3,
+  RingGeometry, Scene, ShaderMaterial, SRGBColorSpace, TubeGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import landDots from './land-dots';
 
@@ -16,13 +16,15 @@ const SITES: Site[] = [
 ];
 // 루트: 송도→홍콩, 홍콩→상하이, 송도→상하이
 const ROUTES: [number, number][] = [[0, 1], [1, 2], [0, 2]];
-const FOCUS = { lat: 13, lon: 117 };
-const CAM_Z_WIDE = 3.1; // 데스크톱: 지구본을 크게(화면 밖으로 일부 잘림)
-const CAM_Z_SQUARE = 3.7; // 모바일: 지구본 전체가 보이게
+const FOCUS = { lat: 20, lon: 116 };
+const CAM_Z_WIDE = 3.3; // 데스크톱: 지구본을 크게(화면 밖으로 일부 잘림)
+const CAM_Z_SQUARE = 3.9; // 모바일: 지구본 전체가 보이게
 
-const ORANGE = new Color('#f5a623');
-const BRAND = new Color('#ff5a2c');
-const BLUE = new Color('#5aa9ff');
+// 팔레트: 그레이 + 블루·오렌지 포인트
+const ORANGE = new Color('#ff6b2c');
+const BLUE = new Color('#2f6bec');
+const SEA = new Color('#a9b3c2');
+const LAND = [new Color('#f4f5f7'), new Color('#e9ecf0'), new Color('#dde1e7')];
 
 function toVec(lat: number, lon: number, r = 1) {
   const phi = ((90 - lat) * Math.PI) / 180;
@@ -30,11 +32,18 @@ function toVec(lat: number, lon: number, r = 1) {
   return new Vector3(-r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
 }
 
-function decodeDots(b64: string) {
+// 육지 점 좌표 → 2° 격자 육지 판정표
+function landLookup(b64: string) {
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new Int16Array(bytes.buffer);
+  const raw = new Int16Array(bytes.buffer);
+  const set = new Set<number>();
+  for (let i = 0; i < raw.length; i += 2) {
+    const la = Math.floor(raw[i] / 200), lo = Math.floor(raw[i + 1] / 200);
+    set.add(la * 1000 + lo);
+  }
+  return (lat: number, lon: number) => set.has(Math.floor(lat / 2) * 1000 + Math.floor(lon / 2));
 }
 
 export interface Globe {
@@ -52,6 +61,7 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = SRGBColorSpace;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   renderer.domElement.style.cssText = 'width:100%;height:100%;display:block';
   host.appendChild(renderer.domElement);
@@ -61,6 +71,14 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
   let camZ = CAM_Z_WIDE;
   camera.position.set(0, 0, camZ);
 
+  scene.add(new HemisphereLight('#ffffff', '#aab2bf', 2.2));
+  const sun = new DirectionalLight('#ffffff', 1.4);
+  sun.position.set(-3, 4, 5);
+  scene.add(sun);
+  const rim = new DirectionalLight('#9dbcff', 1.2);
+  rim.position.set(4, -1, -2);
+  scene.add(rim);
+
   // tilt(위도 맞춤) → spin(경도 맞춤) 순서로 중국 동부가 정면에 오도록 돌립니다.
   const tilt = new Group();
   const spin = new Group();
@@ -68,77 +86,53 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
   scene.add(tilt);
   const focus = toVec(FOCUS.lat, FOCUS.lon);
   const baseSpin = -Math.atan2(focus.x, focus.z);
-  const baseTilt = (FOCUS.lat * Math.PI) / 180 * 0.85;
+  const baseTilt = ((FOCUS.lat * Math.PI) / 180) * 0.85;
   spin.rotation.y = baseSpin;
   tilt.rotation.x = baseTilt;
 
-  // 바다(속이 찬 구) — 뒤쪽 점을 가립니다.
-  spin.add(new Mesh(new SphereGeometry(0.985, 64, 48), new MeshBasicMaterial({ color: '#082a50' })));
-
-  // 대기 글로우
-  const atmosphere = new Mesh(
-    new SphereGeometry(1.12, 64, 48),
-    new ShaderMaterial({
-      side: BackSide, transparent: true, blending: AdditiveBlending, depthWrite: false,
-      uniforms: { uColor: { value: new Color('#3b8cff') } },
-      vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: `uniform vec3 uColor; varying vec3 vN; void main(){ float i = pow(clamp(0.62 - dot(vN, vec3(0.0,0.0,1.0)), 0.0, 1.0), 2.4); gl_FragColor = vec4(uColor * i * 1.1, i); }`,
-    }),
-  );
-  scene.add(atmosphere);
-
-  // 육지 점
-  const raw = decodeDots(landDots);
-  const count = raw.length / 2;
-  const pos = new Float32Array(count * 3);
-  const glow = new Float32Array(count);
-  const eastAsia = toVec(31, 121);
-  for (let i = 0; i < count; i++) {
-    const v = toVec(raw[i * 2] / 100, raw[i * 2 + 1] / 100);
-    pos.set([v.x, v.y, v.z], i * 3);
-    // 한·중 지역은 더 밝게
-    glow[i] = Math.max(0, (v.dot(eastAsia) - 0.94) / 0.06);
+  // 로우폴리 지구: 정이십면체를 잘게 나눈 뒤, 육지 면은 밝게 + 살짝 솟게
+  const isLand = landLookup(landDots);
+  const geo = new IcosahedronGeometry(1, 20); // 면마다 독립 정점(non-indexed)
+  const pos = geo.attributes.position as BufferAttribute;
+  const colors = new Float32Array(pos.count * 3);
+  const a = new Vector3(), b = new Vector3(), c = new Vector3(), m = new Vector3();
+  let seed = 3;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); c.fromBufferAttribute(pos, i + 2);
+    m.copy(a).add(b).add(c).normalize();
+    // toVec 의 역변환
+    const lat = (Math.asin(m.y) * 180) / Math.PI;
+    let lon = (Math.atan2(m.z, -m.x) * 180) / Math.PI - 180;
+    if (lon < -180) lon += 360;
+    const land = isLand(lat, lon);
+    const hgt = land ? 1.02 + rnd() * 0.005 : 1;
+    const col = land ? LAND[Math.floor(rnd() * LAND.length)] : SEA.clone().offsetHSL(0, 0, (rnd() - 0.5) * 0.03);
+    [a, b, c].forEach((v, k) => {
+      v.multiplyScalar(hgt);
+      pos.setXYZ(i + k, v.x, v.y, v.z);
+      colors.set([col.r, col.g, col.b], (i + k) * 3);
+    });
   }
-  const dotsGeo = new BufferGeometry();
-  dotsGeo.setAttribute('position', new BufferAttribute(pos, 3));
-  dotsGeo.setAttribute('aGlow', new BufferAttribute(glow, 1));
-  const dotsMat = new ShaderMaterial({
-    transparent: true, depthWrite: false,
-    uniforms: { uSize: { value: 2.4 * dpr }, uReveal: { value: opts.animate ? 0 : 1 } },
-    vertexShader: `
-      attribute float aGlow; uniform float uSize; uniform float uReveal;
-      varying float vGlow; varying float vFace;
-      void main(){
-        vec4 mv = modelViewMatrix * vec4(position,1.0);
-        vec3 n = normalize(normalMatrix * position);
-        vFace = smoothstep(-0.05, 0.5, n.z) * smoothstep(0.0, 1.0, uReveal * 1.6 - (1.0 - n.z) * 0.6);
-        vGlow = aGlow;
-        gl_PointSize = uSize * (1.0 + aGlow * 0.6) * (3.0 / -mv.z);
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      varying float vGlow; varying float vFace;
-      void main(){
-        vec2 c = gl_PointCoord - 0.5; if (dot(c,c) > 0.25) discard;
-        vec3 col = mix(vec3(0.36,0.55,0.80), vec3(1.0,0.93,0.82), vGlow);
-        gl_FragColor = vec4(col, (0.45 + vGlow * 0.5) * vFace);
-      }`,
-  });
-  spin.add(new Points(dotsGeo, dotsMat));
+  geo.setAttribute('color', new BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  const earthMat = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, metalness: 0 });
+  spin.add(new Mesh(geo, earthMat));
+  // 솟은 육지 면 사이 틈을 메우는 안쪽 구
+  spin.add(new Mesh(new IcosahedronGeometry(0.995, 12), new MeshStandardMaterial({ color: '#8d98a8', flatShading: true, roughness: 1 })));
 
   // 루트(아치)
   const arcMats: ShaderMaterial[] = [];
-  ROUTES.forEach(([a, b], idx) => {
-    const va = toVec(SITES[a].lat, SITES[a].lon, 1.005);
-    const vb = toVec(SITES[b].lat, SITES[b].lon, 1.005);
+  ROUTES.forEach(([ia, ib], idx) => {
+    const va = toVec(SITES[ia].lat, SITES[ia].lon, 1.03);
+    const vb = toVec(SITES[ib].lat, SITES[ib].lon, 1.03);
     const lift = 1 + va.distanceTo(vb) * 1.25;
     const mid = va.clone().add(vb).normalize().multiplyScalar(lift);
     const curve = new QuadraticBezierCurve3(va, mid, vb);
     const mat = new ShaderMaterial({
-      transparent: true, depthWrite: false, blending: AdditiveBlending,
       uniforms: {
         uDraw: { value: opts.animate ? 0 : 1 }, uTime: { value: 0 }, uOffset: { value: idx * 0.33 },
-        uColor: { value: ORANGE },
+        uColor: { value: idx === 2 ? BLUE : ORANGE },
       },
       vertexShader: `varying float vU; void main(){ vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: `
@@ -148,28 +142,28 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
           float head = fract(uTime * 0.35 + uOffset);
           float d = vU - head;
           float pulse = exp(-d * d * 260.0);
-          gl_FragColor = vec4(uColor * (0.55 + pulse * 2.2), 0.55 + pulse * 0.45);
+          gl_FragColor = vec4(mix(uColor, vec3(1.0), pulse * 0.7), 1.0);
         }`,
     });
     arcMats.push(mat);
-    spin.add(new Mesh(new TubeGeometry(curve, 96, 0.0055, 8, false), mat));
+    spin.add(new Mesh(new TubeGeometry(curve, 96, 0.007, 6, false), mat));
   });
 
-  // 거점 마커 + 퍼지는 링
+  // 거점 핀(로우폴리 원뿔) + 퍼지는 링
   const rings: Mesh[] = [];
   const anchors: Vector3[] = [];
+  const down = new Vector3(0, -1, 0);
   SITES.forEach((s) => {
-    const p = toVec(s.lat, s.lon, 1.006);
+    const p = toVec(s.lat, s.lon, 1.03);
     anchors.push(p);
-    const color = s.main ? BRAND : BLUE;
-    const dot = new Mesh(new SphereGeometry(s.main ? 0.022 : 0.017, 16, 12), new MeshBasicMaterial({ color }));
-    dot.position.copy(p);
-    spin.add(dot);
+    const color = s.main ? ORANGE : BLUE;
+    const len = s.main ? 0.1 : 0.08;
+    const pin = new Mesh(new ConeGeometry(s.main ? 0.03 : 0.024, len, 5), new MeshStandardMaterial({ color, flatShading: true }));
+    pin.position.copy(p.clone().normalize().multiplyScalar(1.03 + len / 2));
+    pin.quaternion.setFromUnitVectors(down, p.clone().normalize().negate());
+    spin.add(pin);
     for (let k = 0; k < 2; k++) {
-      const ring = new Mesh(
-        new RingGeometry(0.03, 0.036, 40),
-        new MeshBasicMaterial({ color, transparent: true, depthWrite: false, blending: AdditiveBlending }),
-      );
+      const ring = new Mesh(new RingGeometry(0.03, 0.037, 6), new MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: DoubleSide }));
       ring.position.copy(p);
       ring.lookAt(p.clone().multiplyScalar(2));
       ring.userData.phase = k * 0.5;
@@ -178,17 +172,27 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
     }
   });
 
+  // 주위를 떠도는 로우폴리 조각
+  const shards: Mesh[] = [];
+  ([['#2f6bec', 1.3, 0.6, 0.06], ['#ff6b2c', 1.22, 2.4, 0.045], ['#b9bec6', 1.35, 4.1, 0.07], ['#7ea6f7', 1.25, 5.3, 0.04]] as const).forEach(([col, r, ph, s]) => {
+    const g = new Mesh(new OctahedronGeometry(s, 0), new MeshStandardMaterial({ color: col, flatShading: true }));
+    g.userData = { r, ph };
+    scene.add(g);
+    shards.push(g);
+  });
+
   // 크기
-  let w = 0, h = 0;
+  let w = 0, h = 0, lonShift = 0;
   const resize = () => {
     w = host.clientWidth; h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camZ = w / h < 1.15 ? CAM_Z_SQUARE : CAM_Z_WIDE;
+    camZ = w < 768 ? CAM_Z_SQUARE : CAM_Z_WIDE;
+    lonShift = w < 768 ? -0.18 : 0; // 모바일: 거점이 화면 가운데 오도록
     camera.updateProjectionMatrix();
   };
-  const ro = new ResizeObserver(() => { resize(); if (!running) render(0); });
+  const ro = new ResizeObserver(() => { resize(); if (!running) render(performance.now()); });
   ro.observe(host);
   resize();
 
@@ -203,15 +207,18 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
 
   let scrollP = 0;
   const tmp = new Vector3();
+  const camDir = new Vector3();
   const start = performance.now();
+  let labelAlpha = opts.animate ? 0 : 1;
 
   function placeLabels() {
+    camDir.copy(camera.position).normalize();
     labels.forEach((el, i) => {
-      const a = anchors[i];
-      if (!a) return;
-      tmp.copy(a);
+      const anchor = anchors[i];
+      if (!anchor) return;
+      tmp.copy(anchor);
       spin.localToWorld(tmp);
-      const facing = tmp.clone().normalize().dot(camera.position.clone().normalize());
+      const facing = tmp.clone().normalize().dot(camDir);
       tmp.project(camera);
       const x = (tmp.x * 0.5 + 0.5) * w;
       const y = (-tmp.y * 0.5 + 0.5) * h;
@@ -220,32 +227,39 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
     });
   }
 
-  let labelAlpha = opts.animate ? 0 : 1;
+  function placeShards(t: number) {
+    shards.forEach((s, i) => {
+      const a2 = s.userData.ph + t * (0.15 + i * 0.03);
+      s.position.set(Math.cos(a2) * s.userData.r, Math.sin(a2 * 1.3) * 0.5, Math.sin(a2) * s.userData.r * 0.6);
+      s.rotation.set(t * 0.8 + i, t * 0.6 + 0.5, 0);
+    });
+  }
+
   function render(now: number) {
     const t = (now - start) / 1000;
     if (opts.animate) {
-      // 등장: 점이 퍼지고 → 루트가 그려지고 → 라벨 표시
-      const intro = Math.min(1, t / 2.2);
-      dotsMat.uniforms.uReveal.value = 1 - Math.pow(1 - intro, 3);
-      arcMats.forEach((m, i) => {
-        m.uniforms.uDraw.value = Math.min(1, Math.max(0, (t - 1.2 - i * 0.35) / 1.1));
-        m.uniforms.uTime.value = t;
+      // 등장: 지구가 돌며 자리 잡고 → 루트가 그려지고 → 라벨 표시
+      arcMats.forEach((mm, i) => {
+        mm.uniforms.uDraw.value = Math.min(1, Math.max(0, (t - 1.0 - i * 0.35) / 1.1));
+        mm.uniforms.uTime.value = t;
       });
-      labelAlpha = Math.min(1, Math.max(0, (t - 2.2) / 0.6));
+      labelAlpha = Math.min(1, Math.max(0, (t - 2.0) / 0.6));
       rings.forEach((r) => {
         const k = (t * 0.6 + r.userData.phase) % 1;
         r.scale.setScalar(1 + k * 1.8);
-        (r.material as MeshBasicMaterial).opacity = (1 - k) * 0.8;
+        (r.material as MeshBasicMaterial).opacity = (1 - k) * 0.9;
       });
+      placeShards(t);
       cx += (tx - cx) * 0.05;
       cy += (ty - cy) * 0.05;
       const introSpin = (1 - Math.pow(1 - Math.min(1, t / 2.6), 3)) * 0.9;
-      spin.rotation.y = baseSpin - 0.9 + introSpin + Math.sin(t * 0.15) * 0.08 + cx + scrollP * 0.5;
+      spin.rotation.y = baseSpin + lonShift - 0.9 + introSpin + Math.sin(t * 0.15) * 0.08 + cx + scrollP * 0.5;
       tilt.rotation.x = baseTilt + cy - scrollP * 0.25;
     } else {
-      spin.rotation.y = baseSpin;
+      spin.rotation.y = baseSpin + lonShift;
+      placeShards(0);
     }
-    camera.position.z = camZ - scrollP * 0.9;
+    camera.position.z = camZ - scrollP * 0.6;
     renderer.render(scene, camera);
     placeLabels();
   }

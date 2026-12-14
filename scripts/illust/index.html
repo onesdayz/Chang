@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { scenes, views } from './scenes.js';
+window.renderScene = (name, W) => {
+  const v = views[name]; const aspect = v.aspect || 4 / 3; const H = Math.round(W / aspect);
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(W, H); r.setClearColor(0, 0);
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const root = new THREE.Group(); scene.add(root); scenes[name](root);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#9aa3b0', 1.6));
+  const sun = new THREE.DirectionalLight('#ffffff', 2.4); sun.position.set(-6, 12, 8); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); sun.shadow.bias = -0.0015; sun.shadow.radius = 4;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight('#cfe0ff', 0.7); fill.position.set(8, 3, -4); scene.add(fill);
+  const s = v.size; const cam = new THREE.OrthographicCamera(-s * aspect / 2, s * aspect / 2, s / 2, -s / 2, 0.1, 100);
+  cam.position.set(12, 10, 12); cam.lookAt(0, v.y, 0);
+  r.render(scene, cam);
+  return r.domElement.toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
