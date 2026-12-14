@@ -24,7 +24,7 @@ html.lenis, html.lenis body { height: auto; }
 
 @layer components {
   .eyebrow { @apply text-xs font-semibold tracking-[0.25em] text-brand uppercase; }
-  .section-title { @apply mt-3 text-3xl font-bold tracking-tight text-navy-900 md:text-4xl; }
+  .section-title { @apply mt-3 text-3xl font-bold tracking-tight text-navy-900 md:text-5xl; }
   .card { @apply rounded-2xl bg-navy-50 p-6 md:p-8; }
 }
 
@@ -42,6 +42,8 @@ html.lenis, html.lenis body { height: auto; }
   .feature { @apply relative rounded-2xl bg-white p-6 shadow-[0_1px_0_rgba(0,0,0,.04),0_12px_30px_-18px_rgba(38,42,48,.35)] ring-1 ring-black/5 transition-shadow hover:shadow-[0_24px_50px_-24px_rgba(47,107,236,.45)]; }
   .feature::before { content: ""; @apply absolute top-6 left-0 h-6 w-1 rounded-r bg-blue; }
   .illust-stage { @apply relative; }
+  .biz-card { @apply relative flex h-full flex-col overflow-visible rounded-2xl bg-white p-6 ring-1 ring-black/5 shadow-[0_12px_30px_-20px_rgba(38,42,48,.35)] transition-shadow hover:shadow-[0_24px_50px_-24px_rgba(47,107,236,.45)]; }
+  .service-panel { @apply scroll-mt-24 rounded-3xl bg-[#f4f5f7] p-6 md:p-12; }
   .illust-stage::after { content: ""; @apply pointer-events-none absolute inset-x-[18%] bottom-[2%] -z-10 h-[10%] rounded-[50%] bg-navy-900/15 blur-xl; }
   .illust-img { @apply mx-auto h-auto w-full max-w-[460px] select-none; }
 }
