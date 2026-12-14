@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { scenes, views } from './scenes.js';
+window.renderScene = (name, W) => {
+  const v = views[name]; const H = W;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(W, H); r.setClearColor(0, 0);
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.0;
+  const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(r);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.75;
+  const root = new THREE.Group(); scene.add(root); scenes[name](root);
+  // 공중에 뜬 요소는 바닥 그림자를 만들지 않음 (그림자가 떨어져 보이지 않게)
+  root.updateMatrixWorld(true);
+  const bb = new THREE.Box3();
+  root.traverse((o) => { if (o.isMesh) { bb.setFromObject(o); if (bb.min.y > 0.25) o.castShadow = false; } });
+  // 바닥 접지 그림자 (투명 배경 위에 그림자만)
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const sun = new THREE.DirectionalLight('#ffffff', 1.6); sun.position.set(-4, 10, 6); sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 8; sun.shadow.blurSamples = 24;
+  scene.add(sun);
+  const cam = new THREE.PerspectiveCamera(v.fov, 1, 0.1, 100);
+  cam.position.set(...v.pos.map((c) => c * 1.4)); cam.lookAt(...v.target);
+  r.render(scene, cam);
+  return r.domElement.toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
