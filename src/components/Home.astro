@@ -1,0 +1,19 @@
+---
+import { type Lang, useTranslations } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const sections = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] as const;
+---
+<section class="mx-auto flex min-h-[80vh] max-w-6xl flex-col justify-center px-6">
+  <p class="text-sm tracking-widest text-neutral-500">CHANG CO., LTD.</p>
+  <h1 class="mt-4 text-4xl font-bold md:text-6xl" data-reveal>{t('hero.tagline')}</h1>
+</section>
+
+{sections.map((key) => (
+  <section id={key} class="mx-auto max-w-6xl border-t border-neutral-200 px-6 py-24" data-reveal>
+    <h2 class="text-2xl font-bold">{t(`nav.${key}`)}</h2>
+    <p class="mt-4 text-neutral-500">TODO</p>
+  </section>
+))}

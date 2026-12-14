@@ -1,0 +1,25 @@
+---
+import { type Lang, languages, useTranslations } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const prefix = lang === 'ko' ? '' : `/${lang}`;
+const nav = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] as const;
+---
+<header class="sticky top-0 z-50 border-b border-neutral-200 bg-white/80 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+    <a href={`${prefix}/`} class="text-lg font-bold">{t('site.title')}</a>
+    <nav class="hidden gap-6 text-sm md:flex">
+      {nav.map((key) => <a href={`${prefix}/#${key}`} class="hover:text-neutral-500">{t(`nav.${key}`)}</a>)}
+    </nav>
+    <div class="flex gap-2 text-sm">
+      {Object.entries(languages).map(([code, label]) => (
+        <a
+          href={code === 'ko' ? '/' : `/${code}/`}
+          class={code === lang ? 'font-bold' : 'text-neutral-400 hover:text-neutral-700'}
+        >{label}</a>
+      ))}
+    </div>
+  </div>
+</header>

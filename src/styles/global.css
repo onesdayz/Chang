@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* 폰트는 셀프호스팅 예정 (중국 본토 접속 때문에 Google Fonts 사용 안 함) */
+@theme {
+  --font-sans: "Pretendard", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
