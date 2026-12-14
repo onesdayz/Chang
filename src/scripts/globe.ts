@@ -66,9 +66,11 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
   const spin = new Group();
   tilt.add(spin);
   scene.add(tilt);
-  const focus = toVec(FOCUS.lat, FOCUS.lon);
+  // 띠형 배치에서는 data-focus-lat 로 거점이 세로 가운데 오도록 기울기를 바꿉니다.
+  const focusLat = Number(host.dataset.focusLat) || FOCUS.lat;
+  const focus = toVec(focusLat, FOCUS.lon);
   const baseSpin = -Math.atan2(focus.x, focus.z);
-  const baseTilt = (FOCUS.lat * Math.PI) / 180 * 0.85;
+  const baseTilt = (focusLat * Math.PI) / 180 * 0.85;
   spin.rotation.y = baseSpin;
   tilt.rotation.x = baseTilt;
 
