@@ -20,49 +20,82 @@ const [b2b, tp, marketing, medical] = c.business.items;
 ---
 
 <!-- HERO -->
-<section class="relative overflow-hidden bg-navy-900 text-white">
-  <div class="pointer-events-none absolute inset-0 opacity-30 [background:radial-gradient(60rem_40rem_at_85%_20%,#1d5ea3_0%,transparent_60%)]"></div>
-  <div class="relative mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-[1.4fr_1fr]">
-    <div>
-      <p class="text-xs font-semibold tracking-[0.25em] text-[#f5a623]" data-hero>{c.hero.eyebrow}</p>
-      <h1 class="mt-6 text-4xl leading-tight font-bold tracking-tight md:text-6xl" data-hero>
-        {c.hero.title.map((line) => <span class="block">{line}</span>)}
+<section id="hero" class="hero relative overflow-hidden bg-navy-950 text-white" data-hero-section>
+  <!-- 배경: 빛 번짐 + 원근 그리드 바닥 -->
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div class="absolute inset-0 [background:radial-gradient(55rem_40rem_at_78%_35%,#1d5ea3_0%,transparent_62%),radial-gradient(40rem_30rem_at_10%_90%,rgba(227,55,13,.22)_0%,transparent_60%)]" data-depth="0.25"></div>
+    <div class="hero-floor"></div>
+    <div class="hero-stars"></div>
+  </div>
+
+  <div class="relative mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-4 px-6 pt-16 pb-10 lg:grid-cols-[1.1fr_1fr] lg:gap-0 lg:py-20" data-hero-inner>
+    <div class="relative z-10">
+      <p class="flex items-center gap-3 text-xs font-semibold tracking-[0.25em] text-[#f5a623]" data-hero>
+        <span class="h-px w-10 bg-[#f5a623]"></span>{c.hero.eyebrow}
+      </p>
+      <h1 class="mt-6 text-4xl leading-[1.15] font-bold tracking-tight md:text-6xl xl:text-7xl">
+        {c.hero.title.map((line, i) => (
+          <span class="line-mask"><span class={`block ${i === 1 ? 'text-gradient' : ''}`} data-hero-line>{line}</span></span>
+        ))}
       </h1>
-      <p class="mt-8 max-w-xl text-base leading-relaxed text-white/80 md:text-lg" data-hero>{c.hero.lead}</p>
+      <p class="mt-8 max-w-xl text-base leading-relaxed text-white/75 md:text-lg" data-hero>{c.hero.lead}</p>
       <ul class="mt-8 grid max-w-xl grid-cols-2 gap-3 md:grid-cols-4" data-hero>
         {c.hero.chips.map((chip) => (
-          <li class="rounded-lg bg-white/10 px-3 py-3 text-center text-sm font-semibold">{chip}</li>
+          <li class="glass rounded-lg px-3 py-3 text-center text-sm font-semibold">{chip}</li>
         ))}
       </ul>
       <div class="mt-10 flex flex-wrap gap-4" data-hero>
-        <a href="#business" class="inline-flex items-center gap-2 rounded-md bg-brand px-6 py-3.5 font-semibold transition hover:bg-brand-dark">
+        <a href="#business" class="btn-shine inline-flex items-center gap-2 rounded-md bg-brand px-6 py-3.5 font-semibold transition hover:bg-brand-dark" data-magnetic>
           {c.hero.ctaPrimary}<Icon name="arrow" class="size-5" />
         </a>
-        <a href={contactHref} class="inline-flex items-center rounded-md border border-white/70 px-6 py-3.5 font-semibold transition hover:bg-white hover:text-navy-900">
+        <a href={contactHref} class="inline-flex items-center rounded-md border border-white/40 px-6 py-3.5 font-semibold backdrop-blur transition hover:bg-white hover:text-navy-900" data-magnetic>
           {c.hero.ctaSecondary}
         </a>
       </div>
     </div>
-    <ol class="relative mx-auto flex flex-col gap-10 lg:mx-0">
-      <span class="absolute top-10 bottom-10 left-10 border-l-2 border-dashed border-[#f5a623]/70"></span>
-      {c.hero.locations.map((loc, i) => (
-        <li class="relative flex items-center gap-6" data-hero>
-          <span class={`flex size-20 shrink-0 items-center justify-center rounded-full ring-4 ring-white/20 ${i === 0 ? 'bg-brand' : 'bg-[#1f6fc0]'}`}>
-            <Icon name="globe" class="size-9" />
-          </span>
-          <span>
-            <span class="block text-lg font-bold tracking-[0.15em]">{loc.en}</span>
-            <span class="mt-1 block text-sm text-white/70">{loc.label}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
+
+    <!-- 3D 지구본 (WebGL). 지원되지 않으면 아래 목록이 그대로 보입니다. -->
+    <div class="globe-host relative -mx-6 aspect-square lg:absolute lg:inset-y-0 lg:right-[-8vw] lg:mx-0 lg:aspect-auto lg:w-[64vw]" data-globe>
+      <ol class="globe-fallback absolute inset-0 flex flex-col justify-center gap-8 px-10" data-globe-fallback>
+        {c.hero.locations.map((loc, i) => (
+          <li class="flex items-center gap-5" data-hero>
+            <span class={`flex size-14 shrink-0 items-center justify-center rounded-full ring-4 ring-white/20 ${i === 0 ? 'bg-brand' : 'bg-[#1f6fc0]'}`}>
+              <Icon name="globe" class="size-7" />
+            </span>
+            <span>
+              <span class="block font-bold tracking-[0.15em]">{loc.en}</span>
+              <span class="mt-1 block text-sm text-white/70">{loc.label}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div class="pointer-events-none absolute inset-0 hidden" data-globe-labels aria-hidden="true">
+        {c.hero.locations.map((loc, i) => (
+          <div class="globe-label" data-side={i === 0 ? 'up' : i === 1 ? 'left' : 'right'}>
+            <span class={`globe-label__dot ${i === 0 ? 'bg-brand' : 'bg-[#5aa9ff]'}`}></span>
+            <span class="globe-label__card">
+              <span class="block text-[11px] font-bold tracking-[0.18em]">{loc.en}</span>
+              <span class="block text-[11px] text-white/65">{loc.label}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
   </div>
-  <a href="#about" class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center text-[10px] tracking-[0.3em] text-white/60 md:flex">
+  <a href="#about" class="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center text-[10px] tracking-[0.3em] text-white/60 md:flex">
     {c.hero.scroll}
-    <svg class="mt-1 size-4 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+    <span class="scroll-cue mt-2"></span>
   </a>
 </section>
+
+<!-- 키네틱 타이포 띠: 스크롤에 따라 좌우로 흐름 -->
+<div class="overflow-hidden border-y border-navy-900/10 bg-white py-6 md:py-10" aria-hidden="true">
+  <p class="marquee-row whitespace-nowrap text-5xl font-black tracking-tight md:text-8xl" data-marquee="-1">
+    {Array.from({ length: 4 }).map(() => (
+      <span class="mr-10 inline-flex items-center gap-10"><span class="text-outline">SONGDO</span><span class="text-brand">→</span><span>HONG KONG</span><span class="text-brand">→</span><span class="text-outline">SHANGHAI</span><span class="text-[#f5a623]">●</span></span>
+    ))}
+  </p>
+</div>
 
 <!-- ABOUT -->
 <section id="about" class="mx-auto max-w-7xl px-6 py-24 md:py-32">
@@ -79,7 +112,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
     </div>
     <ul class="flex flex-col gap-4">
       {c.about.points.map((p, i) => (
-        <li class="card flex items-center gap-5 !py-6" data-reveal>
+        <li class="card flex items-center gap-5 !py-6" data-reveal data-tilt>
           <span class={`flex size-12 shrink-0 items-center justify-center rounded-full text-white ${i === 0 ? 'bg-brand' : 'bg-navy-900'}`}>
             <Icon name={p.icon} />
           </span>
@@ -96,7 +129,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
   </div>
   <ol class="mt-12 grid gap-6 md:grid-cols-3">
     {c.network.nodes.map((n, i) => (
-      <li class="relative rounded-2xl border border-neutral-200 p-8" data-reveal>
+      <li class="relative rounded-2xl border border-neutral-200 bg-white p-8 shadow-[0_20px_50px_-30px_rgba(11,60,110,.45)]" data-reveal="flip" data-tilt>
         <span class="text-sm font-bold text-brand">0{i + 1}</span>
         <p class="mt-3 font-bold text-navy-900">{n.place}</p>
         <p class="mt-1 text-sm text-neutral-500">{n.name}</p>
@@ -121,7 +154,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
     </div>
     <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {c.affiliates.items.map((a) => (
-        <li class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200" data-reveal>
+        <li class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200" data-reveal="flip" data-tilt>
           <div class="flex h-28 items-center justify-center rounded-xl bg-neutral-50 p-5">
             <img src={url(`/images/logos/${a.logo}.png`)} alt="" width={affiliateLogo[a.logo].w} height={affiliateLogo[a.logo].h} class="max-h-full w-auto max-w-full object-contain" loading="lazy" />
           </div>
@@ -145,8 +178,8 @@ const [b2b, tp, marketing, medical] = c.business.items;
   </div>
   <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
     {c.business.items.map((b, i) => (
-      <li data-reveal>
-        <a href={`#service-${b.no}`} class={`group flex h-full flex-col rounded-2xl p-7 transition ${i === 0 ? 'bg-navy-900 text-white' : 'bg-navy-50 hover:bg-navy-900 hover:text-white'}`}>
+      <li data-reveal="flip" class="[perspective:1000px]">
+        <a href={`#service-${b.no}`} data-tilt class={`group flex h-full flex-col rounded-2xl p-7 transition-colors ${i === 0 ? 'bg-navy-900 text-white' : 'bg-navy-50 hover:bg-navy-900 hover:text-white'}`}>
           <div class="flex items-center justify-between">
             <span class="text-3xl font-bold text-brand">{b.no}</span>
             <span class="flex size-11 items-center justify-center rounded-full bg-brand text-white"><Icon name={b.icon} class="size-5" /></span>
@@ -159,7 +192,8 @@ const [b2b, tp, marketing, medical] = c.business.items;
   </ul>
 
   <!-- 01 B2B -->
-  <article id={`service-${b2b.no}`} class="mt-28 grid gap-12 lg:grid-cols-2">
+  <article id={`service-${b2b.no}`} class="relative mt-28 grid gap-12 lg:grid-cols-2">
+    <span class="big-num" data-depth="-0.35" aria-hidden="true">{b2b.no}</span>
     <div data-reveal>
       <p class="eyebrow">SERVICE {b2b.no}</p>
       <h3 class="section-title">{b2b.title}</h3>
@@ -177,7 +211,8 @@ const [b2b, tp, marketing, medical] = c.business.items;
   </article>
 
   <!-- 02 TP -->
-  <article id={`service-${tp.no}`} class="mt-28">
+  <article id={`service-${tp.no}`} class="relative mt-28">
+    <span class="big-num" data-depth="-0.35" aria-hidden="true">{tp.no}</span>
     <div data-reveal>
       <p class="eyebrow">SERVICE {tp.no}</p>
       <h3 class="section-title">{tp.title}</h3>
@@ -186,7 +221,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
     </div>
     <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {tp.features.map((f) => (
-        <li class="rounded-2xl border border-neutral-200 p-6" data-reveal>
+        <li class="rounded-2xl border border-neutral-200 bg-white p-6" data-reveal data-tilt>
           <p class="font-bold text-navy-900">{f.title}</p>
           <p class="mt-2 text-sm text-neutral-600">{f.desc}</p>
         </li>
@@ -195,7 +230,8 @@ const [b2b, tp, marketing, medical] = c.business.items;
   </article>
 
   <!-- 03 마케팅 -->
-  <article id={`service-${marketing.no}`} class="mt-28">
+  <article id={`service-${marketing.no}`} class="relative mt-28">
+    <span class="big-num" data-depth="-0.35" aria-hidden="true">{marketing.no}</span>
     <div data-reveal>
       <p class="eyebrow">SERVICE {marketing.no}</p>
       <h3 class="section-title">{marketing.title}</h3>
@@ -203,7 +239,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
     </div>
     <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {marketing.features.map((f) => (
-        <li class="card" data-reveal>
+        <li class="card" data-reveal data-tilt>
           <p class="font-bold text-navy-900">{f.title}</p>
           <p class="mt-3 text-sm leading-relaxed text-neutral-600">{f.desc}</p>
         </li>
@@ -212,7 +248,8 @@ const [b2b, tp, marketing, medical] = c.business.items;
   </article>
 
   <!-- 04 외국인 환자유치 -->
-  <article id={`service-${medical.no}`} class="mt-28">
+  <article id={`service-${medical.no}`} class="relative mt-28">
+    <span class="big-num" data-depth="-0.35" aria-hidden="true">{medical.no}</span>
     <div data-reveal>
       <p class="eyebrow">SERVICE {medical.no}</p>
       <h3 class="section-title">{medical.title}</h3>
@@ -220,7 +257,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
     </div>
     <ol class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {(medical.steps ?? []).map((s, i) => (
-        <li class={`rounded-2xl p-7 ${i === 3 ? 'bg-navy-900 text-white' : 'bg-navy-50'}`} data-reveal>
+        <li class={`rounded-2xl p-7 ${i === 3 ? 'bg-navy-900 text-white' : 'bg-navy-50'}`} data-reveal="flip" data-tilt>
           <div class="flex items-center gap-3">
             <span class={`flex size-10 items-center justify-center rounded-full text-white ${i === 3 ? 'bg-brand' : 'bg-navy-900'}`}><Icon name={s.icon} class="size-5" /></span>
             <span class="text-xs font-bold tracking-widest text-brand">STEP 0{i + 1}</span>
@@ -241,10 +278,10 @@ const [b2b, tp, marketing, medical] = c.business.items;
       <h2 class="section-title">{c.process.title}</h2>
     </div>
     <ol class="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
-      <span class="absolute top-10 right-[10%] left-[10%] hidden border-t-2 border-navy-900/20 lg:block"></span>
+      <span class="absolute top-10 right-[10%] left-[10%] hidden h-0.5 bg-navy-900/15 lg:block" aria-hidden="true"><span class="absolute inset-0 origin-left bg-gradient-to-r from-navy-900 via-navy-800 to-brand" data-process-fill></span></span>
       {c.process.steps.map((s, i) => (
-        <li class="relative flex flex-col items-center text-center" data-reveal>
-          <span class={`flex size-20 items-center justify-center rounded-full text-white ring-8 ring-navy-50 ${i === 4 ? 'bg-brand' : 'bg-navy-900'}`}>
+        <li class="relative flex flex-col items-center text-center" data-reveal data-step>
+          <span class={`step-orb flex size-20 items-center justify-center rounded-full text-white ring-8 ring-navy-50 ${i === 4 ? 'bg-brand' : 'bg-navy-900'}`}>
             <Icon name={s.icon} class="size-8" />
           </span>
           <span class="mt-5 text-xs font-bold tracking-widest text-brand">STEP 0{i + 1}</span>
@@ -265,17 +302,17 @@ const [b2b, tp, marketing, medical] = c.business.items;
     <p class="mt-4 text-neutral-600">{c.brands.caption}</p>
   </div>
   <div class="mt-12 rounded-2xl bg-navy-50 p-4 md:p-6" data-reveal>
-    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-pop-group>
       {brands.filter((b) => b.group).map((b) => (
-        <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200">
+        <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
           <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-12 w-auto max-w-full object-contain" loading="lazy" />
         </li>
       ))}
     </ul>
   </div>
-  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" data-pop-group>
     {brands.filter((b) => !b.group).map((b) => (
-      <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200" data-reveal>
+      <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
         <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-14 w-auto max-w-full object-contain" loading="lazy" />
       </li>
     ))}
@@ -291,7 +328,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
     </div>
     <ul class="mt-12 grid gap-5 md:grid-cols-2">
       {c.why.items.map((w, i) => (
-        <li class="flex items-start gap-6 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-neutral-200" data-reveal>
+        <li class="flex items-start gap-6 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-neutral-200" data-reveal data-tilt>
           <span class={`flex size-14 shrink-0 items-center justify-center rounded-full text-white ${i === 3 ? 'bg-brand' : 'bg-navy-900'}`}><Icon name={w.icon} class="size-7" /></span>
           <div>
             <p class="text-lg font-bold text-navy-900">{w.title}</p>
@@ -304,8 +341,13 @@ const [b2b, tp, marketing, medical] = c.business.items;
 </section>
 
 <!-- CONTACT -->
-<section id="contact" class="bg-navy-900 py-24 text-white md:py-32">
-  <div class="mx-auto max-w-7xl px-6 text-center">
+<section id="contact" class="relative overflow-hidden bg-navy-900 py-24 text-white md:py-32">
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <span class="orb left-[-10rem] top-[-8rem] size-[28rem] bg-[#1f6fc0]/40" data-depth="0.4"></span>
+    <span class="orb right-[-8rem] bottom-[-10rem] size-[30rem] bg-brand/30" data-depth="-0.3"></span>
+    <div class="hero-floor opacity-50"></div>
+  </div>
+  <div class="relative mx-auto max-w-7xl px-6 text-center">
     <p class="text-xs font-semibold tracking-[0.25em] text-[#f5a623]" data-reveal>{c.contact.eyebrow}</p>
     <h2 class="mx-auto mt-4 max-w-3xl text-3xl leading-snug font-bold md:text-4xl" data-reveal>{c.contact.title}</h2>
     <!-- TODO: 문의 이메일은 src/i18n/content.ts 의 CONTACT_EMAIL 에서 설정 -->
@@ -314,7 +356,7 @@ const [b2b, tp, marketing, medical] = c.business.items;
     </a>
     <ul class="mt-16 grid gap-5 text-left md:grid-cols-3">
       {c.contact.offices.map((o) => (
-        <li class="rounded-2xl bg-white/5 p-7 ring-1 ring-white/15" data-reveal>
+        <li class="glass rounded-2xl p-7" data-reveal="flip" data-tilt>
           <p class="text-xs font-bold tracking-[0.2em] text-[#f5a623]">{o.region}</p>
           <p class="mt-3 font-bold">{o.name}</p>
           <!-- TODO: 주소·전화·이메일 -->

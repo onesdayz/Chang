@@ -28,6 +28,7 @@ const htmlLang = lang === 'zh' ? 'zh-Hans' : 'ko';
     <title>{title ? `${title} | ${t('site.title')}` : `${t('site.title')} | ${t('hero.tagline')}`}</title>
   </head>
   <body class="bg-white font-sans text-neutral-800 antialiased">
+    <div class="scroll-progress" aria-hidden="true"></div>
     <Header lang={lang} />
     <main>
       <slot />

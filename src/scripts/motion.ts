@@ -3,22 +3,183 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
+  Array.from(root.querySelectorAll<T>(sel));
+
+// ---------- 3D 지구본 (three.js 는 필요할 때만 불러옴) ----------
+let globeScroll: ((p: number) => void) | null = null;
+const globeHost = document.querySelector<HTMLElement>('[data-globe]');
+if (globeHost) {
+  const boot = async () => {
+    try {
+      const { createGlobe } = await import('./globe');
+      const labelsWrap = globeHost.querySelector<HTMLElement>('[data-globe-labels]');
+      const labels = labelsWrap ? $$('.globe-label', labelsWrap) : [];
+      const globe = createGlobe(globeHost, labels, { animate: !reduced });
+      if (!globe) return; // WebGL 미지원: 거점 목록을 그대로 둡니다.
+      labelsWrap?.classList.remove('hidden');
+      globeHost.classList.add('globe-ready');
+      globeScroll = globe.setScroll;
+    } catch (e) {
+      console.warn('globe disabled', e);
+    }
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 800 });
+  else setTimeout(boot, 200);
+}
 
 if (!reduced) {
   gsap.registerPlugin(ScrollTrigger);
 
-  const lenis = new Lenis({ anchors: { offset: -72 } });
+  const lenis = new Lenis({ anchors: { offset: -72 }, lerp: 0.09 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 
-  // 첫 화면 요소 순차 등장
-  gsap.from('[data-hero]', { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out', stagger: 0.08 });
+  // ---------- 스크롤 진행 막대 + 헤더 숨김/표시 ----------
+  const bar = document.querySelector<HTMLElement>('.scroll-progress');
+  const header = document.querySelector<HTMLElement>('header');
+  ScrollTrigger.create({
+    start: 0,
+    end: 'max',
+    onUpdate: (self) => {
+      if (bar) bar.style.transform = `scaleX(${self.progress})`;
+      if (header) {
+        const hide = self.direction === 1 && self.scroll() > 400;
+        header.style.transform = hide ? 'translateY(-100%)' : '';
+      }
+    },
+  });
+  if (header) header.style.transition = 'transform .4s cubic-bezier(.2,.7,.2,1)';
 
-  // data-reveal 요소를 스크롤 시 서서히 표시
-  ScrollTrigger.batch('[data-reveal]', {
+  // ---------- 히어로: 등장 + 스크롤하면 깊이감 있게 빠짐 ----------
+  const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
+  intro
+    .from('[data-hero-line]', { yPercent: 110, rotate: 3, duration: 1.2, stagger: 0.12 })
+    .from('[data-hero]', { opacity: 0, y: 30, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, '-=0.8');
+
+  const heroSection = document.querySelector('[data-hero-section]');
+  if (heroSection) {
+    gsap.to('[data-hero-inner] > div:first-child', {
+      yPercent: -18, opacity: 0.2, ease: 'none',
+      scrollTrigger: { trigger: heroSection, start: 'top top', end: 'bottom top', scrub: true },
+    });
+    gsap.to('[data-globe]', {
+      scale: 1.12, yPercent: 8, ease: 'none',
+      scrollTrigger: {
+        trigger: heroSection, start: 'top top', end: 'bottom top', scrub: true,
+        onUpdate: (self) => globeScroll?.(self.progress),
+      },
+    });
+  }
+
+  // ---------- 키네틱 타이포 띠 ----------
+  $$('[data-marquee]').forEach((el) => {
+    const dir = Number(el.dataset.marquee) || -1;
+    gsap.fromTo(el, { xPercent: dir < 0 ? 0 : -25 }, {
+      xPercent: dir < 0 ? -25 : 0, ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+    });
+  });
+
+  // ---------- 섹션 제목: 마스크 안에서 위로 올라오기 ----------
+  $$('.section-title').forEach((title) => {
+    const inner = document.createElement('span');
+    inner.className = 'block';
+    inner.append(...Array.from(title.childNodes));
+    const mask = document.createElement('span');
+    mask.className = 'line-mask';
+    mask.append(inner);
+    title.append(mask);
+    gsap.from(inner, {
+      yPercent: 110, rotate: 2, duration: 1, ease: 'power4.out',
+      scrollTrigger: { trigger: title, start: 'top 88%', once: true },
+    });
+  });
+
+  // ---------- 요소 등장 (일반 / 3D 뒤집기) ----------
+  ScrollTrigger.batch('[data-reveal]:not([data-reveal="flip"])', {
     start: 'top 88%',
     once: true,
-    onEnter: (els) => gsap.from(els, { opacity: 0, y: 40, duration: 0.8, ease: 'power2.out', stagger: 0.08 }),
+    onEnter: (els) => gsap.from(els, { opacity: 0, y: 50, duration: 0.9, ease: 'power3.out', stagger: 0.08 }),
   });
+  ScrollTrigger.batch('[data-reveal="flip"]', {
+    start: 'top 90%',
+    once: true,
+    onEnter: (els) => gsap.from(els, {
+      opacity: 0, y: 80, rotateX: -35, z: -120, transformPerspective: 900, transformOrigin: '50% 100%',
+      duration: 1.1, ease: 'power3.out', stagger: 0.1, clearProps: 'transform',
+    }),
+  });
+  $$('[data-pop-group]').forEach((group) => {
+    gsap.from($$('[data-pop]', group), {
+      opacity: 0, scale: 0.6, rotateY: 60, transformPerspective: 800, duration: 0.8, ease: 'back.out(1.6)',
+      stagger: { each: 0.05, from: 'center' }, clearProps: 'transform',
+      scrollTrigger: { trigger: group, start: 'top 85%', once: true },
+    });
+  });
+
+  // ---------- 패럴랙스 (data-depth: 양수=느리게, 음수=반대로) ----------
+  $$('[data-depth]').forEach((el) => {
+    const d = Number(el.dataset.depth) || 0.2;
+    gsap.fromTo(el, { yPercent: -d * 60 }, {
+      yPercent: d * 60, ease: 'none',
+      scrollTrigger: { trigger: el.parentElement ?? el, start: 'top bottom', end: 'bottom top', scrub: true },
+    });
+  });
+
+  // ---------- 협업 프로세스: 선이 이어지며 단계가 켜짐 ----------
+  const fill = document.querySelector<HTMLElement>('[data-process-fill]');
+  const steps = $$('[data-step] .step-orb');
+  if (fill) {
+    gsap.fromTo(fill, { scaleX: 0 }, {
+      scaleX: 1, ease: 'none',
+      scrollTrigger: {
+        trigger: fill.closest('ol'), start: 'top 75%', end: 'bottom 55%', scrub: 0.5,
+        onUpdate: (self) => steps.forEach((s, i) => s.classList.toggle('is-on', self.progress >= i / (steps.length - 1) - 0.02)),
+      },
+    });
+  }
+  steps.forEach((s) => {
+    gsap.from(s, {
+      scale: 0.4, rotate: -90, duration: 0.9, ease: 'back.out(1.8)',
+      scrollTrigger: { trigger: s, start: 'top 85%', once: true },
+    });
+  });
+
+  // ---------- 3D 기울기 카드 (마우스 사용 시) ----------
+  if (finePointer) {
+    $$('[data-tilt]').forEach((card) => {
+      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+      const glare = document.createElement('span');
+      glare.className = 'tilt-glare';
+      card.append(glare);
+      const rx = gsap.quickTo(card, 'rotateX', { duration: 0.5, ease: 'power3.out' });
+      const ry = gsap.quickTo(card, 'rotateY', { duration: 0.5, ease: 'power3.out' });
+      gsap.set(card, { transformPerspective: 900 });
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        ry((px - 0.5) * 12);
+        rx((0.5 - py) * 10);
+        card.style.setProperty('--gx', `${px * 100}%`);
+        card.style.setProperty('--gy', `${py * 100}%`);
+      });
+      card.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    });
+
+    // 자석 버튼
+    $$('[data-magnetic]').forEach((btn) => {
+      const x = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' });
+      const y = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' });
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        x((e.clientX - r.left - r.width / 2) * 0.25);
+        y((e.clientY - r.top - r.height / 2) * 0.35);
+      });
+      btn.addEventListener('pointerleave', () => { x(0); y(0); });
+    });
+  }
 }
