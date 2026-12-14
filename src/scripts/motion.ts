@@ -99,17 +99,23 @@ if (!reduced) {
   });
 
   // ---------- 요소 등장 (일반 / 3D 뒤집기) ----------
-  ScrollTrigger.batch('[data-reveal]:not([data-reveal="flip"])', {
-    start: 'top 88%',
-    once: true,
-    onEnter: (els) => gsap.from(els, { opacity: 0, y: 50, duration: 0.9, ease: 'power3.out', stagger: 0.08 }),
-  });
-  ScrollTrigger.batch('[data-reveal="flip"]', {
+  // 깜빡임 방지: 시작 상태(숨김)를 미리 지정해 두고, 화면에 들어오면 보이게만 합니다.
+  // (예전에는 화면에 들어온 순간 '보임 → 숨김 → 보임' 으로 바뀌어 깜빡였음)
+  const plain = $$('[data-reveal]:not([data-reveal="flip"])');
+  const flips = $$('[data-reveal="flip"]');
+  gsap.set(plain, { autoAlpha: 0, y: 40 });
+  gsap.set(flips, { autoAlpha: 0, y: 60, rotateX: -25, transformPerspective: 900, transformOrigin: '50% 100%' });
+  ScrollTrigger.batch(plain, {
     start: 'top 90%',
     once: true,
-    onEnter: (els) => gsap.from(els, {
-      opacity: 0, y: 80, rotateX: -35, z: -120, transformPerspective: 900, transformOrigin: '50% 100%',
-      duration: 1.1, ease: 'power3.out', stagger: 0.1, clearProps: 'transform',
+    onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07, overwrite: true }),
+  });
+  ScrollTrigger.batch(flips, {
+    start: 'top 92%',
+    once: true,
+    onEnter: (els) => gsap.to(els, {
+      autoAlpha: 1, y: 0, rotateX: 0, duration: 1, ease: 'power3.out', stagger: 0.08, overwrite: true,
+      clearProps: 'transform,transformPerspective,transformOrigin',
     }),
   });
   $$('[data-pop-group]').forEach((group) => {
