@@ -194,76 +194,76 @@ import NodeArt from './NodeArt.astro';
     <p class="eyebrow">{c.business.eyebrow}</p>
     <h2 class="section-title">{c.business.title}</h2>
   </div>
-  <!-- 개요: 네 사업을 한눈에 (제목이 주인공, 그래픽은 모서리 보조) -->
-  <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <!-- 개요 카드 + 접고 펼치는 상세. 상세는 모바일에선 카드 바로 아래, 2열 이상에선 카드 묶음 아래에 펼쳐짐 -->
+  <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-biz-accordion>
     {c.business.items.map((b, i) => (
-      <li data-reveal="flip" class="[perspective:1000px]">
-        <a href={`#service-${b.no}`} data-tilt class="biz-card group">
-          <div class={`art-tile ${i % 2 ? 'art-tile--warm' : ''}`}>
-            <span class="absolute top-4 left-4 text-sm font-bold tracking-widest text-brand">{b.no}</span>
-            <img {...illust(serviceIllust[i])} sizes="160px" alt="" loading="lazy" decoding="async" class="h-28 w-auto transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:scale-105" />
-          </div>
-          <div class="flex flex-1 flex-col p-6 pt-5">
-            <p class="text-xl font-bold text-navy-900">{b.title}</p>
-            <p class="mt-2 text-sm leading-relaxed text-neutral-600">{b.summary}</p>
-            <span class="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-blue">
-              {lang === 'ko' ? '자세히' : '了解更多'}<Icon name="arrow" class="size-4 transition-transform group-hover:translate-x-1" />
-            </span>
-          </div>
-        </a>
-      </li>
-    ))}
-  </ul>
-
-  <!-- 사업별 상세: 제목 → 핵심 메시지 → 설명 → 세부 항목 순서로 위계 -->
-  <div class="mt-24 space-y-10 md:mt-32 md:space-y-14">
-    {c.business.items.map((b, i) => (
-      <article id={`service-${b.no}`} class="service-panel">
-        <span class={`art-glow ${i % 2 ? 'art-glow--warm' : ''}`} aria-hidden="true"></span>
-        <!-- 머리 그룹: 제목·핵심 메시지와 그래픽을 한 덩어리로 -->
-        <header class="relative grid grid-cols-1 items-start gap-6 sm:grid-cols-[minmax(0,1fr)_auto] lg:gap-12" data-reveal>
-          <div class="max-w-2xl">
-            <p class="flex items-center gap-3 text-sm font-bold tracking-widest">
-              <span class="text-brand">{b.no}</span><span class="h-px w-8 bg-neutral-300"></span><span class="text-neutral-500">SERVICE</span>
-            </p>
-            <h3 class="mt-4 text-3xl font-bold tracking-tight text-navy-900 md:text-4xl">{b.title}</h3>
-            <p class="mt-3 text-lg leading-snug font-semibold text-blue md:text-xl">{b.detailTitle}</p>
-            {b.detail && (b.no === '02'
-              ? <p class="mt-5 flex flex-wrap gap-2">{b.detail.split(':').slice(1).join(':').split(',').map((x) => <span class="rounded-full bg-white px-3 py-1 text-sm font-medium text-navy-800 ring-1 ring-black/5">{x.trim()}</span>)}</p>
-              : <p class="mt-5 leading-relaxed text-neutral-600">{b.detail}</p>)}
-          </div>
-          <img {...illust(serviceIllust[i])} sizes="(min-width: 1024px) 240px, 112px" alt="" loading="lazy" decoding="async" class="relative order-first -mb-2 w-28 sm:order-none sm:mb-0 sm:w-36 lg:w-60 lg:-mt-4 lg:-mr-4" data-float />
-        </header>
-        <!-- 본문 그룹: 세부 항목 -->
-        <div class="relative mt-10 border-t border-black/[.06] pt-10">
-          {b.steps && b.steps.length > 0 ? (
-            <ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {b.steps.map((st, k) => (
-                <li class="feature" data-reveal>
-                  <div class="flex items-center gap-3">
-                    <span class={`flex size-10 items-center justify-center rounded-xl text-white ${k === b.steps.length - 1 ? 'bg-brand' : 'bg-blue'}`}><Icon name={st.icon} class="size-5" /></span>
-                    <span class="text-xs font-bold tracking-widest text-neutral-400">STEP 0{k + 1}</span>
-                  </div>
-                  <p class="mt-4 text-lg font-bold text-navy-900">{st.title}</p>
-                  <p class="mt-1.5 text-sm leading-relaxed text-neutral-600">{st.desc}</p>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <ul class={`grid gap-3 sm:grid-cols-2 ${b.features.length % 3 === 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
-              {b.features.map((f, k) => (
-                <li class="feature flex gap-4" data-reveal>
-                  <span class="mt-0.5 text-sm font-bold text-blue tabular-nums">{String(k + 1).padStart(2, '0')}</span>
-                  <div>
-                    <p class="font-bold text-navy-900">{f.title}</p>
-                    <p class="mt-1.5 text-sm leading-relaxed text-neutral-600">{f.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+      <Fragment>
+        <div data-reveal="flip" class="[perspective:1000px]">
+          <button type="button" id={`biz-btn-${b.no}`} aria-expanded="false" aria-controls={`service-${b.no}`} data-biz-toggle data-tilt class="biz-card group w-full text-left">
+            <div class={`art-tile ${i % 2 ? 'art-tile--warm' : ''}`}>
+              <span class="absolute top-4 left-4 text-sm font-bold tracking-widest text-brand">{b.no}</span>
+              <img {...illust(serviceIllust[i])} sizes="160px" alt="" loading="lazy" decoding="async" class="h-28 w-auto transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:scale-105" />
+            </div>
+            <div class="flex flex-1 flex-col p-6 pt-5">
+              <p class="text-xl font-bold text-navy-900">{b.title}</p>
+              <p class="mt-2 text-sm leading-relaxed text-neutral-600">{b.summary}</p>
+              <span class="biz-more mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-blue">
+                <span class="biz-more__open">{lang === 'ko' ? '자세히' : '了解更多'}</span><span class="biz-more__close">{lang === 'ko' ? '접기' : '收起'}</span>
+                <span class="biz-more__icon flex size-5 items-center justify-center rounded-full bg-blue/10"><svg viewBox="0 0 16 16" class="size-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></span>
+              </span>
+            </div>
+          </button>
         </div>
-      </article>
+        <div id={`service-${b.no}`} role="region" aria-labelledby={`biz-btn-${b.no}`} class="biz-detail col-span-full scroll-mt-24 sm:order-last" hidden data-biz-panel>
+          <div class="pt-2 sm:pt-4">
+        <article class="service-panel">
+          <span class={`art-glow ${i % 2 ? 'art-glow--warm' : ''}`} aria-hidden="true"></span>
+          <!-- 머리 그룹: 제목·핵심 메시지와 그래픽을 한 덩어리로 -->
+          <header class="relative">
+            <div class="max-w-2xl">
+              <p class="flex items-center gap-3 text-sm font-bold tracking-widest">
+                <span class="text-brand">{b.no}</span><span class="h-px w-8 bg-neutral-300"></span><span class="text-neutral-500">SERVICE</span>
+              </p>
+              <h3 class="mt-4 text-3xl font-bold tracking-tight text-navy-900 md:text-4xl">{b.title}</h3>
+              <p class="mt-3 text-lg leading-snug font-semibold text-blue md:text-xl">{b.detailTitle}</p>
+              {b.detail && (b.no === '02'
+                ? <p class="mt-5 flex flex-wrap gap-2">{b.detail.split(':').slice(1).join(':').split(',').map((x) => <span class="rounded-full bg-white px-3 py-1 text-sm font-medium text-navy-800 ring-1 ring-black/5">{x.trim()}</span>)}</p>
+                : <p class="mt-5 leading-relaxed text-neutral-600">{b.detail}</p>)}
+            </div>
+          </header>
+          <!-- 본문 그룹: 세부 항목 -->
+          <div class="relative mt-10 border-t border-black/[.06] pt-10">
+            {b.steps && b.steps.length > 0 ? (
+              <ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {b.steps.map((st, k) => (
+                  <li class="feature">
+                    <div class="flex items-center gap-3">
+                      <span class={`flex size-10 items-center justify-center rounded-xl text-white ${k === b.steps.length - 1 ? 'bg-brand' : 'bg-blue'}`}><Icon name={st.icon} class="size-5" /></span>
+                      <span class="text-xs font-bold tracking-widest text-neutral-400">STEP 0{k + 1}</span>
+                    </div>
+                    <p class="mt-4 text-lg font-bold text-navy-900">{st.title}</p>
+                    <p class="mt-1.5 text-sm leading-relaxed text-neutral-600">{st.desc}</p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <ul class={`grid gap-3 sm:grid-cols-2 ${b.features.length % 3 === 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
+                {b.features.map((f, k) => (
+                  <li class="feature flex gap-4">
+                    <span class="mt-0.5 text-sm font-bold text-blue tabular-nums">{String(k + 1).padStart(2, '0')}</span>
+                    <div>
+                      <p class="font-bold text-navy-900">{f.title}</p>
+                      <p class="mt-1.5 text-sm leading-relaxed text-neutral-600">{f.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </article>
+          </div>
+        </div>
+      </Fragment>
     ))}
   </div>
 </section>
