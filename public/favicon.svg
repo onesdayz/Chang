@@ -1,1 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#111"/><text x="16" y="22" font-size="16" text-anchor="middle" fill="#fff" font-family="sans-serif">창</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="gb" cx="0.36" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#5cb8f0"/>
+      <stop offset="0.45" stop-color="#0a70b6"/>
+      <stop offset="1" stop-color="#03416e"/>
+    </radialGradient>
+    <radialGradient id="gr" cx="0.36" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#ff6a52"/>
+      <stop offset="0.45" stop-color="#cd0b09"/>
+      <stop offset="1" stop-color="#7a0504"/>
+    </radialGradient>
+    <radialGradient id="go" cx="0.36" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#ffc36b"/>
+      <stop offset="0.45" stop-color="#ef720d"/>
+      <stop offset="1" stop-color="#a84604"/>
+    </radialGradient>
+  </defs>
+  <g>
+  <circle cx="10.5" cy="14.5" r="7.6" fill="url(#gb)"/>
+  <ellipse cx="8.07" cy="11.31" rx="2.43" ry="1.52" fill="#fff" fill-opacity=".55" transform="rotate(-30 8.07 11.31)"/>
+  <circle cx="31.5" cy="41.5" r="15.6" fill="url(#gr)"/>
+  <ellipse cx="26.51" cy="34.95" rx="4.99" ry="3.12" fill="#fff" fill-opacity=".55" transform="rotate(-30 26.51 34.95)"/>
+  <circle cx="55" cy="24.5" r="6.4" fill="url(#go)"/>
+  <ellipse cx="52.95" cy="21.81" rx="2.05" ry="1.28" fill="#fff" fill-opacity=".55" transform="rotate(-30 52.95 21.81)"/>
+  </g>
+</svg>
