@@ -284,8 +284,7 @@ html:lang(zh-Hans) { line-break: strict; }
 .cta-title { font-size: clamp(2.5rem, 6vw, 5.6rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.04em; }
 
 /* 협업 브랜드 등장 시 훑고 지나가는 빛 */
-.brand-shine { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, transparent 30%, rgb(47 107 236 / .16) 45%, rgb(240 90 26 / .18) 55%, transparent 70%); }
+
 .brand-card img { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
 .brand-card:hover img { transform: scale(1.08); }
 
