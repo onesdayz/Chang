@@ -430,3 +430,10 @@ p, li, dd, dt { text-wrap-style: pretty; }
 
 /* 모바일·태블릿: 번호(01~04)가 그림과 겹치지 않게 머리 영역 위쪽 여백 확보 */
 @media (max-width: 1023px) { .biz-item__head { padding-top: 2.75rem; } }
+
+/* 아주 좁은 화면(400px 미만): 사업 카드 그림을 줄여 글자 칸을 넓힘 */
+@media (max-width: 399px) {
+  .biz-item__head { gap: .75rem; padding-left: 1rem; padding-right: 1rem; }
+  .biz-item__art { width: 3.75rem; height: 3.75rem; }
+  .biz-item__text { min-width: 0; }
+}

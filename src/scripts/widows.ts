@@ -68,13 +68,14 @@ function segmentZh(node: Text, seg: Intl.Segmenter, isLast: boolean) {
   node.replaceWith(frag);
 }
 
-// 가운뎃점(·)으로 이어진 낱말(총판·대리점, 韩国·香港)이 점 뒤에서 갈라지지 않게 단어 결합 문자를 넣음
+// 가운뎃점(·)으로 이어진 짧은 낱말(총판·대리점, 韩国·香港)이 점 뒤에서 갈라지지 않게 단어 결합 문자를 넣음
 function joinDots() {
   const walker = document.createTreeWalker(document.querySelector('main') ?? document.body, NodeFilter.SHOW_TEXT);
   let n: Node | null;
   while ((n = walker.nextNode())) {
     const t = n.textContent ?? '';
-    if (t.includes('·') && !skip(n)) n.textContent = t.replace(/(\S)·(?=\S)/g, '$1\u2060·\u2060');
+    // 짧은 낱말 묶음(10글자 이하)만 묶음. '총판·대리·TP·홍보·환자유치까지'처럼 긴 나열은 점 뒤에서 줄을 바꿀 수 있게 둠
+    if (t.includes('·') && !skip(n)) n.textContent = t.replace(/\S+/g, (w) => (w.includes('·') && w.length <= 10 ? w.replace(/(\S)·(?=\S)/g, '$1\u2060·\u2060') : w));
   }
 }
 
