@@ -1,6 +1,10 @@
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { fixWidows } from './widows';
+
+// 어색한 줄바꿈 방지 (애니메이션용 글자 나누기보다 먼저)
+fixWidows();
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;

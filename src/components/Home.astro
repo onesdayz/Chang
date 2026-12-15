@@ -56,9 +56,9 @@ import StairArt from './StairArt.astro';
         ))}
       </h1>
       <p class="mt-8 max-w-xl text-base leading-relaxed text-white/75 md:text-lg" data-hero>{c.hero.lead}</p>
-      <ul class="mt-8 grid max-w-xl grid-cols-2 gap-3 md:grid-cols-4" data-hero>
+      <ul class="mt-8 flex max-w-xl flex-wrap gap-2.5" data-hero>
         {c.hero.chips.map((chip) => (
-          <li class="glass rounded-lg px-3 py-3 text-center text-sm font-semibold">{chip}</li>
+          <li class="glass rounded-lg px-4 py-3 text-center text-sm font-semibold whitespace-nowrap">{chip}</li>
         ))}
       </ul>
       <div class="mt-10 flex flex-wrap gap-4" data-hero>
