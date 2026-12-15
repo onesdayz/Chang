@@ -77,9 +77,12 @@ if (!reduced) {
   // ---------- 키네틱 타이포 띠 ----------
   $$('[data-marquee]').forEach((el) => {
     const dir = Number(el.dataset.marquee) || -1;
-    gsap.fromTo(el, { xPercent: dir < 0 ? 0 : -25 }, {
-      xPercent: dir < 0 ? -25 : 0, ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+    // 같은 문구 8번 반복. 띠가 화면을 지나는 동안 전체 길이의 12%(데스크톱 약 1,260px)만큼 흐름.
+    // xPercent 는 요소 폭(=화면 폭) 기준이라 이동량이 작았음 → 실제 글자 길이(scrollWidth) 기준으로 이동
+    const travel = () => el.scrollWidth * 0.12;
+    gsap.fromTo(el, { x: () => (dir < 0 ? 0 : -travel()) }, {
+      x: () => (dir < 0 ? -travel() : 0), ease: 'none', invalidateOnRefresh: true,
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
     });
   });
 
@@ -188,4 +191,23 @@ if (!reduced) {
       btn.addEventListener('pointerleave', () => { x(0); y(0); });
     });
   }
+}
+
+// ---------- 그룹 네트워크 카드 그래픽: 마우스를 따라 층별로 움직이고, 터치하면 들어 올림 ----------
+if (!reduced) {
+  $$('[data-node-card]').forEach((card) => {
+    const reset = () => { card.style.setProperty('--px', '0'); card.style.setProperty('--py', '0'); };
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--px', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+      card.style.setProperty('--py', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+    });
+    card.addEventListener('pointerleave', reset);
+    card.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'mouse') return;
+      $$('[data-node-card].is-active').forEach((c) => c !== card && c.classList.remove('is-active'));
+      card.classList.toggle('is-active');
+    });
+  });
 }
