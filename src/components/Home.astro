@@ -337,9 +337,9 @@ import StairArt from './StairArt.astro';
     </div>
     <ul class="mt-12 grid gap-5 md:grid-cols-2">
       {c.why.items.map((w, i) => (
-        <li class="flex items-start gap-6 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-neutral-200" data-reveal data-tilt>
-          <span class={`flex size-14 shrink-0 items-center justify-center rounded-full text-white ${i === 3 ? 'bg-brand' : 'bg-navy-900'}`}><Icon name={w.icon} class="size-7" /></span>
-          <div>
+        <li class="flex min-w-0 items-start gap-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 sm:gap-6 sm:p-8" data-reveal data-tilt>
+          <span class={`flex size-12 shrink-0 sm:size-14 items-center justify-center rounded-full text-white ${i === 3 ? 'bg-brand' : 'bg-navy-900'}`}><Icon name={w.icon} class="size-6 sm:size-7" /></span>
+          <div class="min-w-0">
             <p class="text-lg font-bold text-navy-900">{w.title}</p>
             <p class="mt-2 leading-relaxed text-neutral-600">{w.desc}</p>
           </div>
