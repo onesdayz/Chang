@@ -42,8 +42,13 @@ html.lenis, html.lenis body { height: auto; }
   .feature { @apply relative rounded-2xl bg-white p-6 shadow-[0_1px_0_rgba(0,0,0,.04),0_12px_30px_-18px_rgba(38,42,48,.35)] ring-1 ring-black/5 transition-shadow hover:shadow-[0_24px_50px_-24px_rgba(47,107,236,.45)]; }
   .feature::before { content: ""; @apply absolute top-6 left-0 h-6 w-1 rounded-r bg-blue; }
   .illust-stage { @apply relative; }
-  .biz-card { @apply relative flex h-full flex-col overflow-visible rounded-2xl bg-white p-6 ring-1 ring-black/5 shadow-[0_12px_30px_-20px_rgba(38,42,48,.35)] transition-shadow hover:shadow-[0_24px_50px_-24px_rgba(47,107,236,.45)]; }
-  .service-panel { @apply scroll-mt-24 rounded-3xl bg-[#f4f5f7] p-6 md:p-12; }
+  .biz-card { @apply relative flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 shadow-[0_12px_30px_-20px_rgba(38,42,48,.35)] transition-shadow hover:shadow-[0_24px_50px_-24px_rgba(47,107,236,.45)]; }
+  .service-panel { @apply relative scroll-mt-24 overflow-hidden rounded-3xl bg-[#f4f5f7] p-6 md:p-12; }
+  /* 그래픽 뒤의 은은한 빛: 그래픽이 패널 머리에 '붙어' 보이게 */
+  .art-glow { @apply pointer-events-none absolute -top-40 -right-40 size-[34rem] rounded-full; background: radial-gradient(circle, rgb(47 107 236 / .14), rgb(47 107 236 / 0) 65%); }
+  .art-glow--warm { background: radial-gradient(circle, rgb(240 90 26 / .13), rgb(240 90 26 / 0) 65%); }
+  .art-tile { @apply relative grid h-44 place-items-center overflow-hidden; background: radial-gradient(120% 100% at 70% 0%, #e7eefc 0%, #f4f5f7 60%); }
+  .art-tile--warm { background: radial-gradient(120% 100% at 70% 0%, #fde9df 0%, #f4f5f7 60%); }
   .illust-stage::after { content: ""; @apply pointer-events-none absolute inset-x-[18%] bottom-[2%] -z-10 h-[10%] rounded-[50%] bg-navy-900/15 blur-xl; }
   .illust-img { @apply mx-auto h-auto w-full max-w-[460px] select-none; }
 }
@@ -91,7 +96,8 @@ html.lenis, html.lenis body { height: auto; }
 .btn-shine:hover::after { transform: translateX(120%) skewX(-20deg); }
 
 /* 3D 기울기 카드 */
-[data-tilt] { transform-style: preserve-3d; will-change: transform; }
+[data-tilt] { transform-style: preserve-3d; backface-visibility: hidden; }
+[data-reveal] { backface-visibility: hidden; }
 .tilt-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
   background: radial-gradient(400px circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / .35), transparent 45%); mix-blend-mode: soft-light; }
 [data-tilt]:hover .tilt-glare { opacity: 1; }

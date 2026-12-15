@@ -113,27 +113,28 @@ const serviceIllust = ['b2b', 'tp', 'marketing', 'medical'];
     <p class="eyebrow">{c.about.eyebrow}</p>
     <h2 class="section-title">{c.about.title}</h2>
   </div>
-  <div class="mt-10 grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-    <div data-reveal>
-      <p class="text-3xl leading-[1.3] font-bold tracking-tight text-navy-900 md:text-[2.75rem]">
-        {c.about.headline.map((line, i) => <span class={`block ${i === 1 ? 'text-blue' : ''}`}>{line}</span>)}
-      </p>
-      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-neutral-600">{c.about.body}</p>
+  <div class="service-panel mt-10">
+    <span class="art-glow" aria-hidden="true"></span>
+    <div class="relative grid grid-cols-1 items-start gap-6 sm:grid-cols-[minmax(0,1fr)_auto] lg:gap-12" data-reveal>
+      <div>
+        <p class="text-3xl leading-[1.3] font-bold tracking-tight text-navy-900 md:text-[2.6rem]">
+          {c.about.headline.map((line, i) => <span class={`block ${i === 1 ? 'text-blue' : ''}`}>{line}</span>)}
+        </p>
+        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-neutral-600">{c.about.body}</p>
+      </div>
+      <img {...illust('hubs')} sizes="(min-width: 1024px) 300px, 112px" alt="" loading="lazy" decoding="async" class="relative order-first -mb-2 w-32 sm:order-none sm:mb-0 sm:w-40 lg:w-[19rem] lg:-mr-4" data-float />
     </div>
-    <div class="hidden lg:block" data-reveal="rise">
-      <img {...illust('hubs')} sizes="352px" alt="" loading="lazy" decoding="async" class="illust-img" data-float />
-    </div>
+    <ul class="relative mt-10 grid gap-3 border-t border-black/[.06] pt-10 md:grid-cols-3">
+      {c.about.points.map((p, i) => (
+        <li class="feature flex items-center gap-4" data-reveal>
+          <span class={`flex size-11 shrink-0 items-center justify-center rounded-xl text-white ${i === 0 ? 'bg-brand' : 'bg-blue'}`}>
+            <Icon name={p.icon} class="size-5" />
+          </span>
+          <span class="text-lg font-bold text-navy-900">{p.title}</span>
+        </li>
+      ))}
+    </ul>
   </div>
-  <ul class="mt-12 grid gap-4 md:grid-cols-3">
-    {c.about.points.map((p, i) => (
-      <li class="feature flex items-center gap-4" data-reveal data-tilt>
-        <span class={`flex size-11 shrink-0 items-center justify-center rounded-xl text-white ${i === 0 ? 'bg-brand' : 'bg-blue'}`}>
-          <Icon name={p.icon} class="size-5" />
-        </span>
-        <span class="text-lg font-bold text-navy-900">{p.title}</span>
-      </li>
-    ))}
-  </ul>
 
   <!-- 그룹 네트워크 -->
   <div class="mt-28" data-reveal>
@@ -194,38 +195,47 @@ const serviceIllust = ['b2b', 'tp', 'marketing', 'medical'];
     {c.business.items.map((b, i) => (
       <li data-reveal="flip" class="[perspective:1000px]">
         <a href={`#service-${b.no}`} data-tilt class="biz-card group">
-          <img {...illust(serviceIllust[i])} sizes="112px" alt="" loading="lazy" decoding="async" class="pointer-events-none absolute -top-3 -right-2 w-28 transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-2" />
-          <span class="text-sm font-bold tracking-widest text-brand">{b.no}</span>
-          <p class="mt-14 text-xl font-bold text-navy-900">{b.title}</p>
-          <p class="mt-3 text-sm leading-relaxed text-neutral-600">{b.summary}</p>
-          <span class="mt-auto inline-flex items-center gap-1 pt-6 text-sm font-semibold text-blue">
-            {lang === 'ko' ? '자세히' : '了解更多'}<Icon name="arrow" class="size-4 transition-transform group-hover:translate-x-1" />
-          </span>
+          <div class={`art-tile ${i % 2 ? 'art-tile--warm' : ''}`}>
+            <span class="absolute top-4 left-4 text-sm font-bold tracking-widest text-brand">{b.no}</span>
+            <img {...illust(serviceIllust[i])} sizes="160px" alt="" loading="lazy" decoding="async" class="h-28 w-auto transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:scale-105" />
+          </div>
+          <div class="flex flex-1 flex-col p-6 pt-5">
+            <p class="text-xl font-bold text-navy-900">{b.title}</p>
+            <p class="mt-2 text-sm leading-relaxed text-neutral-600">{b.summary}</p>
+            <span class="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-blue">
+              {lang === 'ko' ? '자세히' : '了解更多'}<Icon name="arrow" class="size-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </div>
         </a>
       </li>
     ))}
   </ul>
 
   <!-- 사업별 상세: 제목 → 핵심 메시지 → 설명 → 세부 항목 순서로 위계 -->
-  <div class="mt-24 space-y-6 md:mt-32">
+  <div class="mt-24 space-y-10 md:mt-32 md:space-y-14">
     {c.business.items.map((b, i) => (
       <article id={`service-${b.no}`} class="service-panel">
-        <div class="grid gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.2fr)] lg:gap-16">
-          <header class="relative flex flex-col" data-reveal>
+        <span class={`art-glow ${i % 2 ? 'art-glow--warm' : ''}`} aria-hidden="true"></span>
+        <!-- 머리 그룹: 제목·핵심 메시지와 그래픽을 한 덩어리로 -->
+        <header class="relative grid grid-cols-1 items-start gap-6 sm:grid-cols-[minmax(0,1fr)_auto] lg:gap-12" data-reveal>
+          <div class="max-w-2xl">
             <p class="flex items-center gap-3 text-sm font-bold tracking-widest">
               <span class="text-brand">{b.no}</span><span class="h-px w-8 bg-neutral-300"></span><span class="text-neutral-500">SERVICE</span>
             </p>
             <h3 class="mt-4 text-3xl font-bold tracking-tight text-navy-900 md:text-4xl">{b.title}</h3>
-            <p class="mt-4 text-lg leading-snug font-semibold text-blue md:text-xl">{b.detailTitle}</p>
+            <p class="mt-3 text-lg leading-snug font-semibold text-blue md:text-xl">{b.detailTitle}</p>
             {b.detail && (b.no === '02'
-              ? <p class="mt-5 text-sm leading-relaxed text-neutral-600"><span class="font-semibold text-navy-900">{b.detail.split(':')[0]}</span><br />{b.detail.split(':').slice(1).join(':').trim()}</p>
+              ? <p class="mt-5 flex flex-wrap gap-2">{b.detail.split(':').slice(1).join(':').split(',').map((x) => <span class="rounded-full bg-white px-3 py-1 text-sm font-medium text-navy-800 ring-1 ring-black/5">{x.trim()}</span>)}</p>
               : <p class="mt-5 leading-relaxed text-neutral-600">{b.detail}</p>)}
-            <img {...illust(serviceIllust[i])} sizes="200px" alt="" loading="lazy" decoding="async" class="mt-8 w-40 self-start md:mt-auto md:w-48 md:pt-8" data-float />
-          </header>
+          </div>
+          <img {...illust(serviceIllust[i])} sizes="(min-width: 1024px) 240px, 112px" alt="" loading="lazy" decoding="async" class="relative order-first -mb-2 w-28 sm:order-none sm:mb-0 sm:w-36 lg:w-60 lg:-mt-4 lg:-mr-4" data-float />
+        </header>
+        <!-- 본문 그룹: 세부 항목 -->
+        <div class="relative mt-10 border-t border-black/[.06] pt-10">
           {b.steps && b.steps.length > 0 ? (
-            <ol class="grid content-start gap-3 sm:grid-cols-2">
+            <ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {b.steps.map((st, k) => (
-                <li class="feature" data-reveal data-tilt>
+                <li class="feature" data-reveal>
                   <div class="flex items-center gap-3">
                     <span class={`flex size-10 items-center justify-center rounded-xl text-white ${k === b.steps.length - 1 ? 'bg-brand' : 'bg-blue'}`}><Icon name={st.icon} class="size-5" /></span>
                     <span class="text-xs font-bold tracking-widest text-neutral-400">STEP 0{k + 1}</span>
@@ -236,9 +246,9 @@ const serviceIllust = ['b2b', 'tp', 'marketing', 'medical'];
               ))}
             </ol>
           ) : (
-            <ul class="grid content-start gap-3 sm:grid-cols-2">
+            <ul class={`grid gap-3 sm:grid-cols-2 ${b.features.length % 3 === 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
               {b.features.map((f, k) => (
-                <li class="feature flex gap-4" data-reveal data-tilt>
+                <li class="feature flex gap-4" data-reveal>
                   <span class="mt-0.5 text-sm font-bold text-blue tabular-nums">{String(k + 1).padStart(2, '0')}</span>
                   <div>
                     <p class="font-bold text-navy-900">{f.title}</p>
@@ -257,14 +267,12 @@ const serviceIllust = ['b2b', 'tp', 'marketing', 'medical'];
 <!-- PROCESS -->
 <section id="process" class="bg-navy-50 py-24 md:py-32">
   <div class="mx-auto max-w-7xl px-6">
-    <div class="grid items-center gap-6 lg:grid-cols-[1fr_1fr]">
-      <div data-reveal>
+    <div class="flex items-end justify-between gap-6 border-b border-black/[.06] pb-8" data-reveal>
+      <div>
         <p class="eyebrow">{c.process.eyebrow}</p>
         <h2 class="section-title">{c.process.title}</h2>
       </div>
-      <div class="hidden justify-self-end lg:block" data-reveal="rise">
-        <img {...illust('process')} sizes="288px" alt="" loading="lazy" decoding="async" class="w-72" data-float />
-      </div>
+      <img {...illust('process')} sizes="(min-width: 1024px) 240px, 112px" alt="" loading="lazy" decoding="async" class="w-28 sm:w-40 lg:w-60" data-float />
     </div>
     <ol class="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
       <span class="absolute top-10 right-[10%] left-[10%] hidden h-0.5 bg-navy-900/15 lg:block" aria-hidden="true"><span class="absolute inset-0 origin-left bg-gradient-to-r from-blue via-blue to-brand" data-process-fill></span></span>
