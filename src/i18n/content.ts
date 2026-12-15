@@ -33,6 +33,14 @@ const ko = {
       { icon: 'layers', title: '원스톱 서비스' },
       { icon: 'handshake', title: '성과 중심 파트너십' },
     ],
+    // 숫자는 회사소개서에 있는 사실만 사용 (거점·사업·프로세스 단계·협업 브랜드 수)
+    stats: [
+      { value: 3, suffix: '', label: '한국·홍콩·상하이 거점' },
+      { value: 4, suffix: '', label: '원스톱 사업 분야' },
+      { value: 5, suffix: '단계', label: '협업 프로세스' },
+      { value: 13, suffix: '+', label: '협업 브랜드' },
+    ],
+    more: '사업 분야 보기',
   },
   network: {
     eyebrow: 'OUR NETWORK',
@@ -180,6 +188,13 @@ const zh: typeof ko = {
       { icon: 'layers', title: '一站式服务' },
       { icon: 'handshake', title: '结果导向的长期合作' },
     ],
+    stats: [
+      { value: 3, suffix: '', label: '韩国 · 香港 · 上海 据点' },
+      { value: 4, suffix: '', label: '一站式业务领域' },
+      { value: 5, suffix: '步', label: '合作流程' },
+      { value: 13, suffix: '+', label: '合作品牌' },
+    ],
+    more: '查看业务领域',
   },
   network: {
     eyebrow: 'OUR NETWORK',

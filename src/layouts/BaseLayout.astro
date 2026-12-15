@@ -25,9 +25,27 @@ const htmlLang = lang === 'zh' ? 'zh-Hans' : 'ko';
     <meta property="og:title" content={t('site.title')} />
     <meta property="og:description" content={t('site.description')} />
     <meta property="og:image" content={new URL(url('/images/logos/chang.png'), Astro.site)} />
+    <script is:inline>
+      // 처음 방문한 세션에서만 짧은 로딩 화면을 보여 줌 (동작 줄이기 설정이면 생략, 4초 뒤엔 무조건 해제)
+      (function () {
+        try {
+          if (sessionStorage.getItem('chang-pre') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var d = document.documentElement; d.classList.add('is-preloading');
+          setTimeout(function () { d.classList.remove('is-preloading'); }, 4000);
+        } catch (e) {}
+      })();
+    </script>
     <title>{title ? `${title} | ${t('site.title')}` : `${t('site.title')} | ${t('hero.tagline')}`}</title>
   </head>
   <body class="bg-white font-sans text-neutral-800 antialiased">
+    <div class="preloader" aria-hidden="true" data-preloader>
+      <div class="preloader__inner">
+        <img src={url('/images/logos/chang-white.png')} alt="" width="455" height="138" class="h-9 w-auto" />
+        <div class="preloader__bar"><span data-preloader-bar></span></div>
+        <p class="preloader__route"><span>SONGDO</span><span>HONG KONG</span><span>SHANGHAI</span></p>
+      </div>
+      <span class="preloader__count" data-preloader-count>00</span>
+    </div>
     <div class="scroll-progress" aria-hidden="true"></div>
     <Header lang={lang} />
     <main>

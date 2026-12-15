@@ -57,7 +57,24 @@ if (!reduced) {
   if (header) header.style.transition = 'transform .4s cubic-bezier(.2,.7,.2,1)';
 
   // ---------- 히어로: 등장 + 스크롤하면 깊이감 있게 빠짐 ----------
-  const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
+  // ---------- 로딩 화면: 00 → 100 카운트 후 위로 걷힘 ----------
+  const pre = document.querySelector<HTMLElement>('[data-preloader]');
+  const preOn = !!pre && document.documentElement.classList.contains('is-preloading');
+  let introDelay = 0;
+  if (pre && preOn) {
+    const count = pre.querySelector<HTMLElement>('[data-preloader-count]');
+    const pbar = pre.querySelector<HTMLElement>('[data-preloader-bar]');
+    const n = { v: 0 };
+    introDelay = 1.55;
+    gsap.timeline({ onComplete: () => { document.documentElement.classList.remove('is-preloading'); sessionStorage.setItem('chang-pre', '1'); } })
+      .to(n, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => {
+        if (count) count.textContent = String(Math.round(n.v)).padStart(2, '0');
+        if (pbar) pbar.style.transform = `scaleX(${n.v / 100})`;
+      } })
+      .to(pre, { yPercent: -100, duration: 0.8, ease: 'power4.inOut' }, '+=0.1');
+  }
+
+  const intro = gsap.timeline({ defaults: { ease: 'power4.out' }, delay: introDelay });
   intro
     .from('[data-hero-line]', { yPercent: 110, rotate: 3, duration: 1.2, stagger: 0.12 })
     .from('[data-hero]', { opacity: 0, y: 30, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, '-=0.8');
@@ -141,19 +158,37 @@ if (!reduced) {
     });
   });
 
-  // ---------- 협업 프로세스: 선이 이어지며 단계가 켜짐 ----------
+  // ---------- 숫자 카운터: 화면에 들어오면 0부터 올라감 ----------
+  $$('[data-count]').forEach((el) => {
+    const to = Number(el.dataset.count) || 0;
+    const n = { v: 0 };
+    el.textContent = '0';
+    gsap.to(n, {
+      v: to, duration: 1.6, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+      onUpdate: () => { el.textContent = String(Math.round(n.v)); },
+    });
+  });
+
+  // ---------- 협업 프로세스: 데스크톱에서는 화면을 고정하고 스크롤에 따라 길이 이어지며 단계가 켜짐 ----------
   const fill = document.querySelector<HTMLElement>('[data-process-fill]');
-  const steps = $$('[data-step] .step-orb');
-  if (fill) {
+  const steps = $$('[data-step]');
+  const lightUp = (p: number) => steps.forEach((s, i) => s.classList.toggle('is-on', p >= i / (steps.length - 1) - 0.02));
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 1024px)', () => {
+    const sec = document.getElementById('process');
+    if (!fill || !sec) return;
+    document.documentElement.classList.add('process-pinned');
     gsap.fromTo(fill, { scaleX: 0 }, {
       scaleX: 1, ease: 'none',
-      scrollTrigger: {
-        trigger: fill.closest('ol'), start: 'top 75%', end: 'bottom 55%', scrub: 0.5,
-        onUpdate: (self) => steps.forEach((s, i) => s.classList.toggle('is-on', self.progress >= i / (steps.length - 1) - 0.02)),
-      },
+      scrollTrigger: { trigger: sec, start: 'top top', end: '+=140%', pin: true, scrub: 0.6, onUpdate: (self) => lightUp(self.progress) },
     });
-  }
-  steps.forEach((s) => {
+    return () => document.documentElement.classList.remove('process-pinned');
+  });
+  mm.add('(max-width: 1023px)', () => {
+    steps.forEach((s) => s.classList.add('is-on'));
+  });
+  $$('[data-step] .step-orb').forEach((s) => {
     gsap.from(s, {
       scale: 0.4, rotate: -90, duration: 0.9, ease: 'back.out(1.8)',
       scrollTrigger: { trigger: s, start: 'top 85%', once: true },
