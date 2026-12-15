@@ -14,11 +14,11 @@ const affiliateLogo: Record<string, { w: number; h: number }> = {
   cyzx: { w: 598, h: 113 },
   'knb-hk': { w: 600, h: 166 },
   'hotel-regen': { w: 338, h: 234 },
-  vanterra: { w: 306, h: 217 },
+  vanterra: { w: 215, h: 186 },
 };
 // 계열사 로고를 같은 '시각적 면적'으로 맞춤: 가로로 긴 로고는 낮게, 정사각형에 가까운 로고는 높게
 const LOGO_AREA = 5600;
-const logoOptical: Record<string, number> = { 'knb-hk': 0.9 };
+const logoOptical: Record<string, number> = { 'knb-hk': 0.9, 'hotel-regen': 1.25, vanterra: 1.2 };
 const logoH = (k: string) => Math.round(Math.sqrt(LOGO_AREA / (affiliateLogo[k].w / affiliateLogo[k].h)) * (logoOptical[k] ?? 1));
 // 로우폴리 일러스트 (scripts/illust 에서 렌더링한 이미지)
 const illustSize: Record<string, [number, number, number]> = {
@@ -180,7 +180,7 @@ import NodeArt from './NodeArt.astro';
     <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {c.affiliates.items.map((a) => (
         <li class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200" data-reveal="flip" data-tilt>
-          <div class="flex h-28 items-center justify-center rounded-xl bg-neutral-50 p-5">
+          <div class="flex h-28 items-center justify-center rounded-xl bg-neutral-50 p-3">
             <img src={url(`/images/logos/${a.logo}.png`)} alt="" width={affiliateLogo[a.logo].w} height={affiliateLogo[a.logo].h} style={`height:${logoH(a.logo)}px`} class="w-auto max-w-full object-contain" loading="lazy" />
           </div>
           <p class="mt-6 font-bold text-navy-900">{a.name}</p>
