@@ -186,16 +186,75 @@ html.lenis, html.lenis body { height: auto; }
   .na-layer, .na-lift { transition: none; }
 }
 
-/* ---------- 사업 분야: 접고 펼치기 ---------- */
+/* ---------- 사업 분야: 카드 자체가 펼쳐지는 아코디언 ---------- */
 .biz-more__close { display: none; }
 [aria-expanded="true"] .biz-more__open { display: none; }
 [aria-expanded="true"] .biz-more__close { display: inline; }
-.biz-more__icon { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-[aria-expanded="true"] .biz-more__icon { transform: rotate(180deg); }
-[data-biz-toggle] { cursor: pointer; }
-[data-biz-toggle]:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 3px; }
-[data-biz-toggle][aria-expanded="true"] { box-shadow: 0 0 0 2px var(--color-blue), 0 24px 50px -24px rgba(47,107,236,.45); }
-.biz-detail { overflow: hidden; }
+.biz-acc { display: flex; flex-direction: column; gap: .75rem; }
+.biz-item { position: relative; overflow: hidden; border-radius: 1.5rem; background: #fff; outline: 1px solid rgb(23 25 29 / .07);
+  box-shadow: 0 18px 40px -30px rgb(23 25 29 / .45); transition: box-shadow .5s, background-color .5s; }
+.biz-item__glow { position: absolute; inset: 0; pointer-events: none; opacity: .9; transition: opacity .6s;
+  background: radial-gradient(70% 60% at 85% 0%, #e3ebfd 0%, transparent 70%); }
+.biz-item--warm .biz-item__glow { background: radial-gradient(70% 60% at 85% 0%, #fde6d9 0%, transparent 70%); }
+.biz-item.is-open { background: #f4f5f7; box-shadow: 0 0 0 2px var(--color-blue), 0 30px 60px -36px rgb(47 107 236 / .55); }
+.biz-item__head { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; width: 100%; padding: 1.25rem; text-align: left; cursor: pointer; }
+.biz-item__head:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -4px; border-radius: 1.5rem; }
+.biz-item__no { position: absolute; top: 1rem; left: 1.25rem; font-size: .8rem; font-weight: 800; letter-spacing: .15em; color: var(--color-brand); }
+.biz-item__art { display: flex; width: 5.5rem; height: 5.5rem; align-items: center; justify-content: center; }
+.biz-item__art img { max-height: 100%; width: auto; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.biz-item__text { display: flex; flex-direction: column; gap: .35rem; }
+.biz-item__title { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--color-navy-900); }
+.biz-item__summary { font-size: .875rem; line-height: 1.6; color: #6b7280; }
+.biz-item__vtitle { display: none; }
+.biz-item__toggle { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 700; color: var(--color-blue); }
+.biz-item__plus { position: relative; width: 2rem; height: 2rem; border-radius: 9999px; background: rgb(47 107 236 / .1); transition: transform .5s cubic-bezier(.2,.7,.2,1), background-color .4s; }
+.biz-item__plus::before, .biz-item__plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: .8rem; height: 2px; margin: -1px 0 0 -.4rem; background: currentColor; border-radius: 2px; }
+.biz-item__plus::after { transform: rotate(90deg); }
+.is-open .biz-item__plus { transform: rotate(135deg); background: var(--color-blue); color: #fff; }
+.biz-item__toggle > span:not(.biz-item__plus) { display: none; }
+.biz-item__panel { display: none; overflow: hidden; }
+.biz-item.is-open .biz-item__panel { display: block; }
+.biz-item__panel-inner { position: relative; padding: 0 1.25rem 1.5rem; }
+.biz-feat { display: flex; gap: .85rem; border-radius: .9rem; background: #fff; padding: 1rem 1.1rem; outline: 1px solid rgb(23 25 29 / .06); }
+@media (min-width: 640px) {
+  .biz-item__toggle > span:not(.biz-item__plus) { display: inline; }
+  .biz-item__head { padding: 1.5rem 1.75rem; }
+  .biz-item__panel-inner { padding: 0 1.75rem 2rem; }
+}
+/* PC: 가로 아코디언. 누른 카드가 넓어지고 나머지는 번호와 세로 제목만 남은 띠가 됨 */
+@media (min-width: 1024px) {
+  .biz-acc { flex-direction: row; height: 25rem; transition: height .7s cubic-bezier(.2,.7,.2,1); }
+  .biz-acc.has-open { height: 42rem; }
+  .biz-item { flex: 1 1 0; min-width: 0; transition: flex-grow .8s cubic-bezier(.2,.7,.2,1), box-shadow .5s, background-color .5s; }
+  .biz-item.is-open { flex-grow: 5.2; }
+  .biz-item__head { height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; padding: 1.75rem; }
+  .biz-item__no { top: 1.5rem; left: 1.75rem; font-size: .9rem; }
+  .biz-item__art { position: absolute; top: 3.5rem; left: 50%; width: 12rem; height: 10rem; transform: translateX(-50%); }
+  .biz-item:hover .biz-item__art img { transform: translateY(-6px) scale(1.05); }
+  .biz-item__text { margin-bottom: 1.25rem; }
+  .biz-item__title { font-size: 1.5rem; }
+  /* 다른 카드가 열린 상태: 세로 띠 */
+  .has-open .biz-item:not(.is-open) .biz-item__text,
+  .has-open .biz-item:not(.is-open) .biz-item__art,
+  .has-open .biz-item:not(.is-open) .biz-item__toggle > span:not(.biz-item__plus) { display: none; }
+  .has-open .biz-item:not(.is-open) .biz-item__head { align-items: center; justify-content: space-between; padding: 4rem .5rem 1.5rem; }
+  .has-open .biz-item:not(.is-open) .biz-item__vtitle { display: block; writing-mode: vertical-rl; font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; color: var(--color-navy-900); white-space: nowrap; }
+  .has-open .biz-item:not(.is-open) .biz-item__no { left: 50%; transform: translateX(-50%); }
+  .has-open .biz-item:not(.is-open):hover { background: #f4f5f7; }
+  /* 열린 카드: 왼쪽 내용, 오른쪽 큰 그래픽 */
+  .biz-item.is-open .biz-item__head { position: absolute; inset: 0 0 auto 0; height: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 3.25rem 2.5rem 0; }
+  .biz-item.is-open .biz-item__art { position: static; transform: none; grid-row: span 2; width: 15rem; height: 13rem; }
+  .biz-item.is-open .biz-item__text { margin: 0; }
+  .biz-item.is-open .biz-item__title { font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1.1; }
+  .biz-item.is-open .biz-item__summary { font-size: 1rem; max-width: 34rem; margin-top: .5rem; }
+  .biz-item.is-open .biz-item__toggle { position: absolute; top: 1.25rem; right: 1.5rem; }
+  .biz-item.is-open .biz-item__no { left: 2.5rem; }
+  .biz-item__panel { position: absolute; inset: auto 0 0 0; }
+  .biz-item__panel-inner { padding: 0 2.5rem 2.5rem; }
+  .biz-item.is-open .biz-item__panel-inner { animation: biz-in .7s .25s cubic-bezier(.2,.7,.2,1) both; }
+}
+@keyframes biz-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .biz-acc, .biz-item { transition: none !important; } .biz-item.is-open .biz-item__panel-inner { animation: none; } }
 
 /* ---------- 편집형 화면 전개 (참고: 큰 두 톤 문장, 숫자 카운터, 고정 스크롤) ---------- */
 .split-statement { font-size: clamp(2rem, 4.2vw, 3.6rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.035em; }
@@ -259,3 +318,40 @@ html.lenis, html.lenis body { height: auto; }
   .process-step .step-card { border-top-color: var(--stage); }
   .process-step .step-icon { background: var(--stage); color: #fff; }
 }
+
+/* 그룹 하단 한 줄 요약: 무거운 띠 대신 얇은 선 + 세 점 경로 표시로 위 그래픽과 같은 톤 */
+.group-caption { display: flex; align-items: center; gap: 1rem; border-top: 1px solid rgb(23 25 29 / .08); padding-top: 1.5rem;
+  font-size: .95rem; font-weight: 600; color: var(--color-navy-800); }
+.group-caption__route { position: relative; display: inline-flex; align-items: center; gap: .9rem; flex-shrink: 0; }
+.group-caption__route::before { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; border-top: 2px dashed rgb(47 107 236 / .35); }
+.group-caption__route i { position: relative; width: .6rem; height: .6rem; border-radius: 9999px; background: var(--color-blue); box-shadow: 0 0 0 3px rgb(47 107 236 / .15); }
+.group-caption__route i:first-child { background: var(--color-brand); box-shadow: 0 0 0 3px rgb(240 90 26 / .18); }
+
+/* 지명 띠: 비행기·배 + 화살표 */
+.route-mover { display: inline-flex; align-items: center; gap: 0.3em; }
+.route-mover::before { content: ''; order: 1; width: 1.1em; height: 0; border-top: 0.07em dashed color-mix(in oklab, var(--color-navy-900) 35%, transparent); }
+.route-mover > .text-brand { order: 2; }
+.route-mover__icon { width: 2em; height: 1em; fill: var(--color-blue); overflow: visible; }
+.route-mover__icon--plane { animation: route-fly 3.2s ease-in-out infinite; }
+.route-mover__icon--ship { fill: var(--color-navy-900); width: 2.1em; height: 1.05em; transform-origin: 50% 80%; animation: route-sail 4s ease-in-out infinite; }
+.route-mover__wave { fill: none; stroke: var(--color-blue); stroke-width: 1.6; stroke-linecap: round; }
+@keyframes route-fly { 0%,100% { transform: translateY(0.04em) rotate(-2deg); } 50% { transform: translateY(-0.08em) rotate(-6deg); } }
+@keyframes route-sail { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg) translateY(0.03em); } }
+@media (prefers-reduced-motion: reduce) { .route-mover__icon { animation: none; } }
+
+/* 섹션 뒤 대형 윤곽 글자: 스크롤에 따라 가로로 흐름 */
+main { overflow-x: clip; }
+section:has(.ghost-word) { isolation: isolate; }
+:has(> .ghost-word) { position: relative; }
+.ghost-word {
+  position: absolute; z-index: -1; top: -0.42em; left: -0.04em;
+  font-size: clamp(5.5rem, 17vw, 17rem); line-height: 1; font-weight: 900; letter-spacing: -0.05em;
+  white-space: nowrap; pointer-events: none; user-select: none;
+  color: transparent; -webkit-text-stroke: 1.5px color-mix(in oklab, var(--color-navy-900) 16%, transparent);
+  background: linear-gradient(100deg, color-mix(in oklab, var(--color-blue) 10%, transparent), color-mix(in oklab, var(--color-brand) 10%, transparent) 60%, transparent 85%);
+  -webkit-background-clip: text; background-clip: text;
+}
+@media (max-width: 767px) { .ghost-word { top: -0.2em; } }
+
+/* 어두운 띠: 카드에서 화면 전체로 펼쳐짐 */
+[data-bleed] { will-change: clip-path; }

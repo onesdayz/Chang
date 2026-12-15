@@ -106,6 +106,34 @@ if (!reduced) {
     });
   });
 
+
+  // ---------- 대형 윤곽 글자: 스크롤에 따라 크게 가로 이동 ----------
+  $$('[data-ghost]').forEach((el) => {
+    const dir = Number(el.dataset.ghost) || 1;
+    gsap.fromTo(el, { xPercent: dir > 0 ? 8 : -22 }, {
+      xPercent: dir > 0 ? -22 : 8, ease: 'none',
+      scrollTrigger: { trigger: el.closest('section') || el, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+    });
+  });
+
+  // ---------- 어두운 띠: 둥근 카드에서 전체 화면 폭으로 펼쳐짐 ----------
+  $$('[data-bleed]').forEach((el) => {
+    gsap.fromTo(el, { clipPath: 'inset(0% 6% 0% 6% round 2.5rem)' }, {
+      clipPath: 'inset(0% 0% 0% 0% round 0rem)', ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 35%', scrub: 0.5 },
+    });
+  });
+
+  // ---------- 지명 띠: 스크롤 속도만큼 기울어짐 ----------
+  $$('[data-marquee]').forEach((el) => {
+    const skew = gsap.quickTo(el, 'skewX', { duration: 0.5, ease: 'power3' });
+    ScrollTrigger.create({
+      trigger: el, start: 'top bottom', end: 'bottom top',
+      onUpdate: (self) => skew(gsap.utils.clamp(-12, 12, self.getVelocity() / -150)),
+      onLeave: () => skew(0), onLeaveBack: () => skew(0),
+    });
+  });
+
   // ---------- 섹션 제목: 마스크 안에서 위로 올라오기 ----------
   $$('.section-title').forEach((title) => {
     const inner = document.createElement('span');
@@ -255,52 +283,43 @@ if (!reduced) {
   }
 }
 
-// ---------- 사업 분야: 카드를 누르면 상세가 접히고 펼쳐짐 (한 번에 하나) ----------
+// ---------- 사업 분야: 누른 카드 자체가 펼쳐짐 (한 번에 하나) ----------
 {
-  const toggles = $$<HTMLButtonElement>('[data-biz-toggle]');
-  const panelOf = (btn: HTMLElement) => document.getElementById(btn.getAttribute('aria-controls') || '');
-  const anims = new WeakMap<HTMLElement, Animation>();
-  const animate = (panel: HTMLElement, open: boolean) => {
-    anims.get(panel)?.cancel();
-    if (open) panel.hidden = false;
-    if (reduced) { panel.hidden = !open; return; }
-    const h = panel.scrollHeight;
-    const a = panel.animate(
-      open
-        ? [{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }]
-        : [{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }],
-      { duration: open ? 520 : 360, easing: 'cubic-bezier(.2,.7,.2,1)' },
-    );
-    anims.set(panel, a);
-    a.onfinish = () => { if (!open) panel.hidden = true; ScrollTrigger.refresh(); };
-  };
-  const setOpen = (btn: HTMLButtonElement, open: boolean) => {
-    const panel = panelOf(btn);
-    if (!panel || (btn.getAttribute('aria-expanded') === 'true') === open) return;
-    btn.setAttribute('aria-expanded', String(open));
-    animate(panel, open);
-  };
-  toggles.forEach((btn) => btn.addEventListener('click', () => {
-    const willOpen = btn.getAttribute('aria-expanded') !== 'true';
-    toggles.forEach((b) => b !== btn && setOpen(b, false));
-    setOpen(btn, willOpen);
-    // 2열 이상에서는 상세가 카드 묶음 아래에 열리므로, 화면 밖이면 살짝 내려 보여 줌
-    const panel = panelOf(btn);
-    if (willOpen && panel && window.innerWidth >= 640) {
-      setTimeout(() => {
-        const top = panel.getBoundingClientRect().top;
-        if (top > window.innerHeight * 0.8) {
-          const dy = top - window.innerHeight * 0.45;
-          if (lenisRef) lenisRef.scrollTo(window.scrollY + dy, { duration: 0.9 });
-          else window.scrollBy(0, dy);
-        }
-      }, 120);
+  const acc = document.querySelector<HTMLElement>('[data-biz-accordion]');
+  const items = $$('[data-biz-item]');
+  const btnOf = (it: HTMLElement) => it.querySelector<HTMLButtonElement>('[data-biz-toggle]')!;
+  const panelOf = (it: HTMLElement) => it.querySelector<HTMLElement>('[data-biz-panel]')!;
+  const wide = () => window.matchMedia('(min-width: 1024px)').matches;
+  const setOpen = (it: HTMLElement, open: boolean) => {
+    if (it.classList.contains('is-open') === open) return;
+    const panel = panelOf(it);
+    btnOf(it).setAttribute('aria-expanded', String(open));
+    if (!wide() && !reduced) {
+      // 모바일: 카드 안에서 높이가 늘어나며 펼쳐짐
+      if (open) {
+        it.classList.add('is-open');
+        const h = panel.scrollHeight;
+        panel.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      } else {
+        const h = panel.scrollHeight;
+        const a = panel.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 360, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        a.onfinish = () => it.classList.remove('is-open');
+      }
+    } else {
+      it.classList.toggle('is-open', open);
     }
+  };
+  const sync = () => acc?.classList.toggle('has-open', items.some((it) => btnOf(it).getAttribute('aria-expanded') === 'true'));
+  items.forEach((it) => btnOf(it).addEventListener('click', () => {
+    const willOpen = btnOf(it).getAttribute('aria-expanded') !== 'true';
+    items.forEach((o) => o !== it && setOpen(o, false));
+    setOpen(it, willOpen);
+    sync();
+    setTimeout(() => { if (typeof ScrollTrigger !== 'undefined') { ScrollTrigger.sort(); ScrollTrigger.refresh(); } }, 900);
   }));
-  // 주소에 #service-0N 이 있으면 해당 상세를 펼침
   const fromHash = () => {
-    const btn = toggles.find((b) => `#${b.getAttribute('aria-controls')}` === location.hash);
-    if (btn) { toggles.forEach((b) => setOpen(b, b === btn)); }
+    const it = items.find((x) => `#${x.id}` === location.hash);
+    if (it) { items.forEach((o) => setOpen(o, o === it)); sync(); }
   };
   fromHash();
   window.addEventListener('hashchange', fromHash);
@@ -323,4 +342,11 @@ if (!reduced) {
       card.classList.toggle('is-active');
     });
   });
+}
+
+// 고정(pin) 구간이 나중에 만들어져도 아래쪽 효과의 시작 위치가 맞도록 화면 순서대로 다시 계산
+if (!reduced) {
+  const resort = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); };
+  resort();
+  window.addEventListener('load', resort, { once: true });
 }
