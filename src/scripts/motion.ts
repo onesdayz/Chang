@@ -192,3 +192,22 @@ if (!reduced) {
     });
   }
 }
+
+// ---------- 그룹 네트워크 카드 그래픽: 마우스를 따라 층별로 움직이고, 터치하면 들어 올림 ----------
+if (!reduced) {
+  $$('[data-node-card]').forEach((card) => {
+    const reset = () => { card.style.setProperty('--px', '0'); card.style.setProperty('--py', '0'); };
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--px', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+      card.style.setProperty('--py', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+    });
+    card.addEventListener('pointerleave', reset);
+    card.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'mouse') return;
+      $$('[data-node-card].is-active').forEach((c) => c !== card && c.classList.remove('is-active'));
+      card.classList.toggle('is-active');
+    });
+  });
+}
