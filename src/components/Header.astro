@@ -11,7 +11,7 @@ const nav = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] 
 <header class="sticky top-0 z-50 border-b border-neutral-200/70 bg-white/85 backdrop-blur">
   <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
     <a href={`${prefix}/`} class="flex items-center" aria-label={t('site.title')}>
-      <img src={url('/images/logos/chang.png')} alt="CHANG" width="440" height="138" class="h-8 w-auto" />
+      <img src={url('/images/logos/chang.png')} alt="CHANG" width="440" height="138" class="h-8 w-auto -translate-y-[21.7%]" /><!-- 로고 이미지 위쪽의 점 때문에 글자가 아래로 치우쳐 있어, 글자(CHANG) 높이의 중앙이 헤더 중앙에 오도록 올림 -->
     </a>
     <nav class="hidden gap-8 text-[15px] font-medium text-neutral-700 lg:flex">
       {nav.map((key) => <a href={`${prefix}/#${key}`} class="transition hover:text-brand">{t(`nav.${key}`)}</a>)}
