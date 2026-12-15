@@ -19,7 +19,7 @@
 
 html { scroll-padding-top: 5rem; }
 html.lenis, html.lenis body { height: auto; }
-:lang(zh-Hans) { word-break: normal; line-break: strict; }
+html:lang(zh-Hans) { line-break: strict; }
 :lang(ko) { word-break: keep-all; }
 
 @layer components {
@@ -416,3 +416,15 @@ p, li, dd, dt { text-wrap-style: pretty; }
 
 /* 거점 이름표는 지구본 그림 위에 */
 [data-globe-labels] { z-index: 2; }
+
+/* 줄바꿈 보조: 마지막 몇 글자 묶음, 라벨은 덩어리째 줄바꿈 */
+.nobr { white-space: nowrap; }
+.eyebrow { display: flex; flex-wrap: wrap; align-items: center; row-gap: .35rem; }
+.eyebrow, .eyebrow-sub { white-space: nowrap; }
+/* 중국어: 단어 경계(<wbr>)와 문장부호에서만 줄바꿈. 넘칠 때만 글자 단위로 */
+.zh-words main { word-break: keep-all; overflow-wrap: anywhere; }
+.zh-words main [data-words] { word-break: normal; }
+/* 모바일: 영문 라벨 아래로 한글·중문 라벨을 내려 한 덩어리씩 보이게 */
+@media (max-width: 639px) {
+  .eyebrow-sub { flex-basis: 100%; margin-left: 0; padding-left: 0; border-left: 0; }
+}
