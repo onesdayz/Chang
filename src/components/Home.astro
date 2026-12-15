@@ -16,10 +16,9 @@ const affiliateLogo: Record<string, { w: number; h: number }> = {
   'hotel-regen': { w: 338, h: 234 },
   vanterra: { w: 215, h: 186 },
 };
-// 계열사 로고를 같은 '시각적 면적'으로 맞춤: 가로로 긴 로고는 낮게, 정사각형에 가까운 로고는 높게
-const LOGO_AREA = 5600;
-const logoOptical: Record<string, number> = { 'knb-hk': 0.9, 'hotel-regen': 1.25, vanterra: 1.2 };
-const logoH = (k: string) => Math.round(Math.sqrt(LOGO_AREA / (affiliateLogo[k].w / affiliateLogo[k].h)) * (logoOptical[k] ?? 1));
+// 계열사 로고 높이: 가로형은 조금 높게, 세로형은 낮게 잡아 네 로고의 시각적 무게를 맞춤 (2026-12-16 사용자 확인 화면 기준)
+const logoHeight: Record<string, number> = { cyzx: 38, 'knb-hk': 40, 'hotel-regen': 74, vanterra: 78 };
+const logoH = (k: string) => logoHeight[k] ?? 56;
 // 로우폴리 일러스트 (scripts/illust 에서 렌더링한 이미지)
 const illustSize: Record<string, [number, number, number]> = {
   b2b: [640, 456, 320], tp: [640, 586, 320], marketing: [560, 640, 280], medical: [640, 550, 320], hubs: [640, 397, 320], process: [640, 407, 320], contact: [640, 325, 320],
