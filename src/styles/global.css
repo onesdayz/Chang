@@ -410,7 +410,7 @@ p, li, dd, dt { text-wrap-style: pretty; }
 @media (prefers-reduced-motion: reduce) { .office-card__pulse { animation: none; } .office-card { transition: none; } }
 
 /* 중국어 긴 문장: 구두점에서만 줄을 바꿔 단어가 갈라지지 않게 */
-:lang(zh) .cta-title > span { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(zh) .cta-title > span { word-break: keep-all; overflow-wrap: break-word; }
 .office-card { overflow: hidden; }
 
 /* 거점 이름표는 지구본 그림 위에 */
@@ -421,9 +421,12 @@ p, li, dd, dt { text-wrap-style: pretty; }
 .eyebrow { display: flex; flex-wrap: wrap; align-items: center; row-gap: .35rem; }
 .eyebrow, .eyebrow-sub { white-space: nowrap; }
 /* 중국어: 단어 경계(<wbr>)와 문장부호에서만 줄바꿈. 넘칠 때만 글자 단위로 */
-.zh-words main { word-break: keep-all; overflow-wrap: anywhere; }
+.zh-words main { word-break: keep-all; overflow-wrap: break-word; }
 .zh-words main [data-words] { word-break: normal; }
 /* 모바일: 영문 라벨 아래로 한글·중문 라벨을 내려 한 덩어리씩 보이게 */
 @media (max-width: 639px) {
   .eyebrow-sub { flex-basis: 100%; margin-left: 0; padding-left: 0; border-left: 0; }
 }
+
+/* 모바일·태블릿: 번호(01~04)가 그림과 겹치지 않게 머리 영역 위쪽 여백 확보 */
+@media (max-width: 1023px) { .biz-item__head { padding-top: 2.75rem; } }
