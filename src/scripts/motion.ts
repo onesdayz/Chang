@@ -77,9 +77,12 @@ if (!reduced) {
   // ---------- 키네틱 타이포 띠 ----------
   $$('[data-marquee]').forEach((el) => {
     const dir = Number(el.dataset.marquee) || -1;
-    gsap.fromTo(el, { xPercent: dir < 0 ? 0 : -25 }, {
-      xPercent: dir < 0 ? -25 : 0, ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+    // 같은 문구 8번 반복. 띠가 화면을 지나는 동안 전체 길이의 12%(데스크톱 약 1,260px)만큼 흐름.
+    // xPercent 는 요소 폭(=화면 폭) 기준이라 이동량이 작았음 → 실제 글자 길이(scrollWidth) 기준으로 이동
+    const travel = () => el.scrollWidth * 0.12;
+    gsap.fromTo(el, { x: () => (dir < 0 ? 0 : -travel()) }, {
+      x: () => (dir < 0 ? -travel() : 0), ease: 'none', invalidateOnRefresh: true,
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
     });
   });
 
