@@ -7,6 +7,8 @@ const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matc
 const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(sel));
 
+let lenisRef: Lenis | null = null;
+
 // ---------- 3D 지구본 (three.js 는 필요할 때만 불러옴) ----------
 let globeScroll: ((p: number) => void) | null = null;
 const globeHost = document.querySelector<HTMLElement>('[data-globe]');
@@ -33,6 +35,7 @@ if (!reduced) {
   gsap.registerPlugin(ScrollTrigger);
 
   const lenis = new Lenis({ anchors: { offset: -72 }, lerp: 0.09 });
+  lenisRef = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -54,7 +57,24 @@ if (!reduced) {
   if (header) header.style.transition = 'transform .4s cubic-bezier(.2,.7,.2,1)';
 
   // ---------- 히어로: 등장 + 스크롤하면 깊이감 있게 빠짐 ----------
-  const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
+  // ---------- 로딩 화면: 00 → 100 카운트 후 위로 걷힘 ----------
+  const pre = document.querySelector<HTMLElement>('[data-preloader]');
+  const preOn = !!pre && document.documentElement.classList.contains('is-preloading');
+  let introDelay = 0;
+  if (pre && preOn) {
+    const count = pre.querySelector<HTMLElement>('[data-preloader-count]');
+    const pbar = pre.querySelector<HTMLElement>('[data-preloader-bar]');
+    const n = { v: 0 };
+    introDelay = 1.55;
+    gsap.timeline({ onComplete: () => { document.documentElement.classList.remove('is-preloading'); sessionStorage.setItem('chang-pre', '1'); } })
+      .to(n, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => {
+        if (count) count.textContent = String(Math.round(n.v)).padStart(2, '0');
+        if (pbar) pbar.style.transform = `scaleX(${n.v / 100})`;
+      } })
+      .to(pre, { yPercent: -100, duration: 0.8, ease: 'power4.inOut' }, '+=0.1');
+  }
+
+  const intro = gsap.timeline({ defaults: { ease: 'power4.out' }, delay: introDelay });
   intro
     .from('[data-hero-line]', { yPercent: 110, rotate: 3, duration: 1.2, stagger: 0.12 })
     .from('[data-hero]', { opacity: 0, y: 30, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, '-=0.8');
@@ -83,6 +103,34 @@ if (!reduced) {
     gsap.fromTo(el, { x: () => (dir < 0 ? 0 : -travel()) }, {
       x: () => (dir < 0 ? -travel() : 0), ease: 'none', invalidateOnRefresh: true,
       scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
+    });
+  });
+
+
+  // ---------- 대형 윤곽 글자: 스크롤에 따라 크게 가로 이동 ----------
+  $$('[data-ghost]').forEach((el) => {
+    const dir = Number(el.dataset.ghost) || 1;
+    gsap.fromTo(el, { xPercent: dir > 0 ? 8 : -22 }, {
+      xPercent: dir > 0 ? -22 : 8, ease: 'none',
+      scrollTrigger: { trigger: el.closest('section') || el, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+    });
+  });
+
+  // ---------- 어두운 띠: 둥근 카드에서 전체 화면 폭으로 펼쳐짐 ----------
+  $$('[data-bleed]').forEach((el) => {
+    gsap.fromTo(el, { clipPath: 'inset(0% 6% 0% 6% round 2.5rem)' }, {
+      clipPath: 'inset(0% 0% 0% 0% round 0rem)', ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 35%', scrub: 0.5 },
+    });
+  });
+
+  // ---------- 지명 띠: 스크롤 속도만큼 기울어짐 ----------
+  $$('[data-marquee]').forEach((el) => {
+    const skew = gsap.quickTo(el, 'skewX', { duration: 0.5, ease: 'power3' });
+    ScrollTrigger.create({
+      trigger: el, start: 'top bottom', end: 'bottom top',
+      onUpdate: (self) => skew(gsap.utils.clamp(-12, 12, self.getVelocity() / -150)),
+      onLeave: () => skew(0), onLeaveBack: () => skew(0),
     });
   });
 
@@ -121,11 +169,27 @@ if (!reduced) {
       clearProps: 'transform,transformPerspective,transformOrigin',
     }),
   });
+  // ---------- 협업 브랜드: 카드가 아래에서 접혀 올라오고 → 로고가 또렷해지며 → 빛이 한 번 훑고 지나감 ----------
   $$('[data-pop-group]').forEach((group) => {
-    gsap.from($$('[data-pop]', group), {
-      opacity: 0, scale: 0.6, rotateY: 60, transformPerspective: 800, duration: 0.8, ease: 'back.out(1.6)',
-      stagger: { each: 0.05, from: 'center' }, clearProps: 'transform',
-      scrollTrigger: { trigger: group, start: 'top 85%', once: true },
+    const cards = $$('[data-pop]', group);
+    const logos = cards.map((c) => c.querySelector('img')).filter(Boolean) as HTMLElement[];
+    const shines = cards.map((c) => {
+      const sh = document.createElement('span');
+      sh.className = 'brand-shine';
+      c.append(sh);
+      return sh;
+    });
+    gsap.set(cards, { autoAlpha: 0, y: 70, rotateX: -75, transformPerspective: 900, transformOrigin: '50% 100%' });
+    gsap.set(logos, { autoAlpha: 0, scale: 0.55, filter: 'blur(10px)' });
+    gsap.set(shines, { xPercent: -130 });
+    ScrollTrigger.create({
+      trigger: group, start: 'top 85%', once: true,
+      onEnter: () => {
+        gsap.timeline()
+          .to(cards, { autoAlpha: 1, y: 0, rotateX: 0, duration: 1, ease: 'power3.out', stagger: { each: 0.08, from: 'start' }, clearProps: 'transform,transformPerspective,transformOrigin' })
+          .to(logos, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 0.8, ease: 'back.out(2.2)', stagger: 0.08, clearProps: 'filter' }, 0.3)
+          .to(shines, { xPercent: 130, duration: 0.9, ease: 'power2.inOut', stagger: 0.08 }, 0.7);
+      },
     });
   });
 
@@ -138,23 +202,76 @@ if (!reduced) {
     });
   });
 
-  // ---------- 협업 프로세스: 선이 이어지며 단계가 켜짐 ----------
-  const fill = document.querySelector<HTMLElement>('[data-process-fill]');
-  const steps = $$('[data-step] .step-orb');
-  if (fill) {
-    gsap.fromTo(fill, { scaleX: 0 }, {
-      scaleX: 1, ease: 'none',
-      scrollTrigger: {
-        trigger: fill.closest('ol'), start: 'top 75%', end: 'bottom 55%', scrub: 0.5,
-        onUpdate: (self) => steps.forEach((s, i) => s.classList.toggle('is-on', self.progress >= i / (steps.length - 1) - 0.02)),
+  // ---------- 문장 띠: 스크롤에 따라 단어가 차례로 밝아짐 ----------
+  const stairSteps = $$('[data-stair-step]');
+  $$('[data-words]').forEach((el) => {
+    const words = $$('.word', el);
+    ScrollTrigger.create({
+      trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true,
+      onUpdate: (self) => {
+        const k = Math.round(self.progress * words.length);
+        words.forEach((w, i) => w.classList.toggle('is-lit', i < k));
+        // 문장이 밝아지는 만큼 계단 단계도 차례로 켜짐
+        const on = Math.round(self.progress * stairSteps.length);
+        stairSteps.forEach((st, i) => st.classList.toggle('is-on', i < on));
       },
     });
-  }
-  steps.forEach((s) => {
-    gsap.from(s, {
-      scale: 0.4, rotate: -90, duration: 0.9, ease: 'back.out(1.8)',
-      scrollTrigger: { trigger: s, start: 'top 85%', once: true },
+  });
+
+  // ---------- 계단 그래픽: 마우스 위치에 따라 기울고 층마다 다른 깊이로 움직임 ----------
+  const stair = document.querySelector<HTMLElement>('[data-stair]');
+  const band = stair?.closest('section');
+  if (stair && band && finePointer) {
+    const svg = stair.querySelector<SVGElement>('svg');
+    const layers = Array.from(stair.querySelectorAll<SVGGElement>('[data-stair-layer]'));
+    band.addEventListener('pointermove', (e) => {
+      const r = band.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      svg?.style.setProperty('--ry', `${x * 14}deg`);
+      svg?.style.setProperty('--rx', `${-y * 10}deg`);
+      layers.forEach((l) => { const z = Number(l.dataset.z) || 1; l.style.transform = `translate(${x * z * 5}px, ${y * z * 4}px)`; });
     });
+    band.addEventListener('pointerleave', () => {
+      svg?.style.setProperty('--ry', '0deg'); svg?.style.setProperty('--rx', '0deg');
+      layers.forEach((l) => { l.style.transform = ''; });
+    });
+  }
+
+  // ---------- 숫자 카운터: 화면에 들어오면 0부터 올라감 ----------
+  $$('[data-count]').forEach((el) => {
+    const to = Number(el.dataset.count) || 0;
+    const n = { v: 0 };
+    el.textContent = '0';
+    gsap.to(n, {
+      v: to, duration: 1.6, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+      onUpdate: () => { el.textContent = String(Math.round(n.v)); },
+    });
+  });
+
+  // ---------- 협업 프로세스: 데스크톱에서는 화면을 고정하고 스크롤에 따라 길이 이어지며 단계가 켜짐 ----------
+  const fill = document.querySelector<HTMLElement>('[data-process-fill]');
+  const steps = $$('[data-step]');
+  const lightUp = (p: number) => steps.forEach((s, i) => s.classList.toggle('is-on', p >= i / (steps.length - 1) - 0.02));
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 1024px)', () => {
+    const sec = document.getElementById('process');
+    if (!fill || !sec) return;
+    document.documentElement.classList.add('process-pinned');
+    gsap.fromTo(fill, { scaleX: 0 }, {
+      scaleX: 1, ease: 'none',
+      scrollTrigger: { trigger: sec, start: 'top top', end: '+=140%', pin: true, scrub: 0.6, onUpdate: (self) => lightUp(self.progress) },
+    });
+    return () => document.documentElement.classList.remove('process-pinned');
+  });
+  mm.add('(max-width: 1023px)', () => {
+    // 세로 타임라인: 단계가 화면 가운데쯤 오면 차례로 켜짐
+    const sts = steps.map((st) => ScrollTrigger.create({ trigger: st, start: 'top 72%', onEnter: () => st.classList.add('is-on'), onLeaveBack: () => st.classList.remove('is-on') }));
+    return () => sts.forEach((t) => t.kill());
+  });
+  $$('[data-step] .step-node').forEach((s) => {
+    gsap.from(s, { scale: 0.3, duration: 0.8, ease: 'back.out(2)', scrollTrigger: { trigger: s, start: 'top 88%', once: true } });
   });
 
   // ---------- 3D 기울기 카드 (마우스 사용 시) ----------
@@ -193,6 +310,48 @@ if (!reduced) {
   }
 }
 
+// ---------- 사업 분야: 누른 카드 자체가 펼쳐짐 (한 번에 하나) ----------
+{
+  const acc = document.querySelector<HTMLElement>('[data-biz-accordion]');
+  const items = $$('[data-biz-item]');
+  const btnOf = (it: HTMLElement) => it.querySelector<HTMLButtonElement>('[data-biz-toggle]')!;
+  const panelOf = (it: HTMLElement) => it.querySelector<HTMLElement>('[data-biz-panel]')!;
+  const wide = () => window.matchMedia('(min-width: 1024px)').matches;
+  const setOpen = (it: HTMLElement, open: boolean) => {
+    if (it.classList.contains('is-open') === open) return;
+    const panel = panelOf(it);
+    btnOf(it).setAttribute('aria-expanded', String(open));
+    if (!wide() && !reduced) {
+      // 모바일: 카드 안에서 높이가 늘어나며 펼쳐짐
+      if (open) {
+        it.classList.add('is-open');
+        const h = panel.scrollHeight;
+        panel.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      } else {
+        const h = panel.scrollHeight;
+        const a = panel.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 360, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        a.onfinish = () => it.classList.remove('is-open');
+      }
+    } else {
+      it.classList.toggle('is-open', open);
+    }
+  };
+  const sync = () => acc?.classList.toggle('has-open', items.some((it) => btnOf(it).getAttribute('aria-expanded') === 'true'));
+  items.forEach((it) => btnOf(it).addEventListener('click', () => {
+    const willOpen = btnOf(it).getAttribute('aria-expanded') !== 'true';
+    items.forEach((o) => o !== it && setOpen(o, false));
+    setOpen(it, willOpen);
+    sync();
+    setTimeout(() => { if (typeof ScrollTrigger !== 'undefined') { ScrollTrigger.sort(); ScrollTrigger.refresh(); } }, 900);
+  }));
+  const fromHash = () => {
+    const it = items.find((x) => `#${x.id}` === location.hash);
+    if (it) { items.forEach((o) => setOpen(o, o === it)); sync(); }
+  };
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+}
+
 // ---------- 그룹 네트워크 카드 그래픽: 마우스를 따라 층별로 움직이고, 터치하면 들어 올림 ----------
 if (!reduced) {
   $$('[data-node-card]').forEach((card) => {
@@ -211,3 +370,13 @@ if (!reduced) {
     });
   });
 }
+
+// 고정(pin) 구간이 나중에 만들어져도 아래쪽 효과의 시작 위치가 맞도록 화면 순서대로 다시 계산
+if (!reduced) {
+  const resort = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); };
+  resort();
+  window.addEventListener('load', resort, { once: true });
+}
+
+// 동작 줄이기: 계단 단계를 처음부터 모두 켠 상태로 보여줌
+if (reduced) document.querySelectorAll('[data-stair-step]').forEach((e) => e.classList.add('is-on'));

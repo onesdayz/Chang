@@ -33,8 +33,17 @@ const ko = {
       { icon: 'layers', title: '원스톱 서비스' },
       { icon: 'handshake', title: '성과 중심 파트너십' },
     ],
+    // 숫자는 회사소개서에 있는 사실만 사용 (거점·사업·프로세스 단계·협업 브랜드 수)
+    stats: [
+      { value: 3, suffix: '', label: '한국·홍콩·상하이 거점' },
+      { value: 4, suffix: '', label: '원스톱 사업 분야' },
+      { value: 5, suffix: '단계', label: '협업 프로세스' },
+      { value: 13, suffix: '+', label: '협업 브랜드' },
+    ],
+    more: '사업 분야 보기',
   },
   network: {
+    display: ['세 개의 거점,', '하나의 팀으로 움직입니다'],
     eyebrow: 'OUR NETWORK',
     title: '그룹 네트워크',
     nodes: [
@@ -45,6 +54,7 @@ const ko = {
     caption: '한국 → 홍콩 → 상하이, 하나의 팀으로 연결된 밸류체인',
   },
   affiliates: {
+    display: ['함께 성장하는', '계열사'],
     eyebrow: 'FAMILY COMPANIES',
     title: '계열사',
     items: [
@@ -56,6 +66,7 @@ const ko = {
     caption: '무역·운영·보세 신유통·호텔을 아우르는 CHANG 그룹',
   },
   business: {
+    display: ['네 가지 사업을', '한 번에 맡기세요'],
     eyebrow: 'WHAT WE DO',
     title: '사업 분야',
     items: [
@@ -113,6 +124,7 @@ const ko = {
     ],
   },
   process: {
+    display: ['시작부터 성과까지,', '다섯 단계로'],
     eyebrow: 'HOW WE WORK',
     title: '협업 프로세스',
     steps: [
@@ -125,11 +137,15 @@ const ko = {
     caption: '계약 이후에도 매월 성과를 함께 점검하고 전략을 조정합니다',
   },
   brands: {
+    display: ['창과 함께하는', '협업 브랜드'],
     eyebrow: 'OUR PARTNERS',
     title: '협업 브랜드',
     caption: '많은 한국 브랜드가 창과 함께 중국 시장에서 성장하고 있습니다',
   },
+  stages: ['발굴', '계약', '입점', '마케팅', '판매'],
+  statement: '발굴부터 계약, 입점, 마케팅, 판매까지. 한국 브랜드가 중국에 자리 잡는 모든 과정을 한 팀이 책임집니다.',
   why: {
+    display: ['왜 창이어야', '할까요'],
     eyebrow: 'WHY CHANG',
     title: '왜 창인가',
     items: [
@@ -180,8 +196,16 @@ const zh: typeof ko = {
       { icon: 'layers', title: '一站式服务' },
       { icon: 'handshake', title: '结果导向的长期合作' },
     ],
+    stats: [
+      { value: 3, suffix: '', label: '韩国 · 香港 · 上海 据点' },
+      { value: 4, suffix: '', label: '一站式业务领域' },
+      { value: 5, suffix: '步', label: '合作流程' },
+      { value: 13, suffix: '+', label: '合作品牌' },
+    ],
+    more: '查看业务领域',
   },
   network: {
+    display: ['三地据点，', '一个团队协同运营'],
     eyebrow: 'OUR NETWORK',
     title: '韩国 · 香港 · 上海 三地联动',
     nodes: [
@@ -192,6 +216,7 @@ const zh: typeof ko = {
     caption: '韩国 → 香港 → 上海，一体化协同运营',
   },
   affiliates: {
+    display: ['共同成长的', '关联公司'],
     eyebrow: 'FAMILY COMPANIES',
     title: '集团成员',
     items: [
@@ -203,6 +228,7 @@ const zh: typeof ko = {
     caption: '以 CHANG 为核心，涵盖贸易、运营、保税新零售与酒店',
   },
   business: {
+    display: ['四大业务，', '一站式托付'],
     eyebrow: 'WHAT WE DO',
     title: '业务领域',
     items: [
@@ -260,6 +286,7 @@ const zh: typeof ko = {
     ],
   },
   process: {
+    display: ['从起步到成果，', '五个步骤'],
     eyebrow: 'HOW WE WORK',
     title: '合作流程',
     steps: [
@@ -272,11 +299,17 @@ const zh: typeof ko = {
     caption: '签约后每月共同复盘业绩、优化策略',
   },
   brands: {
+    display: ['与 CHANG 合作的', '品牌伙伴'],
     eyebrow: 'OUR PARTNERS',
     title: '合作品牌',
     caption: '众多韩国品牌正与 CHANG 携手在中国市场成长',
   },
+  stages: ['发掘', '签约', '入驻', '营销', '销售'],
+  statement: '从品牌发掘、签约、入驻、营销到销售，韩国品牌在中国落地的每一步，都由一个团队全程负责。',
+  // 줄바꿈이 단어 중간에서 일어나지 않도록 단어 단위로 미리 나눔 (구두점은 앞 단어에 붙임)
+  statementWords: ['从', '品牌', '发掘、', '签约、', '入驻、', '营销', '到', '销售，', '韩国', '品牌', '在', '中国', '落地', '的', '每一步，', '都由', '一个', '团队', '全程', '负责。'],
   why: {
+    display: ['为什么', '选择 CHANG'],
     eyebrow: 'WHY CHANG',
     title: '为什么选择 CHANG',
     items: [
