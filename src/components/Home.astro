@@ -240,7 +240,7 @@ import StairArt from './StairArt.astro';
               <ul class={`biz-item__list mt-7 grid gap-3 sm:grid-cols-2 ${b.features.length % 3 === 0 ? 'xl:grid-cols-3' : ''}`}>
                 {b.features.map((f, k) => (
                   <li class="biz-feat">
-                    <span class="mt-0.5 text-sm font-extrabold text-blue tabular-nums">{String(k + 1).padStart(2, '0')}</span>
+                    <span class="mt-0.5 w-6 shrink-0 text-sm font-extrabold whitespace-nowrap text-blue tabular-nums">{String(k + 1).padStart(2, '0')}</span>
                     <span><span class="block font-bold text-navy-900">{f.title}</span><span class="mt-1 block text-sm leading-relaxed text-neutral-600">{f.desc}</span></span>
                   </li>
                 ))}
