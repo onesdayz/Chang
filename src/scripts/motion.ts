@@ -203,13 +203,40 @@ if (!reduced) {
   });
 
   // ---------- 문장 띠: 스크롤에 따라 단어가 차례로 밝아짐 ----------
+  const stairSteps = $$('[data-stair-step]');
   $$('[data-words]').forEach((el) => {
     const words = $$('.word', el);
     ScrollTrigger.create({
       trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true,
-      onUpdate: (self) => { const k = Math.round(self.progress * words.length); words.forEach((w, i) => w.classList.toggle('is-lit', i < k)); },
+      onUpdate: (self) => {
+        const k = Math.round(self.progress * words.length);
+        words.forEach((w, i) => w.classList.toggle('is-lit', i < k));
+        // 문장이 밝아지는 만큼 계단 단계도 차례로 켜짐
+        const on = Math.round(self.progress * stairSteps.length);
+        stairSteps.forEach((st, i) => st.classList.toggle('is-on', i < on));
+      },
     });
   });
+
+  // ---------- 계단 그래픽: 마우스 위치에 따라 기울고 층마다 다른 깊이로 움직임 ----------
+  const stair = document.querySelector<HTMLElement>('[data-stair]');
+  const band = stair?.closest('section');
+  if (stair && band && finePointer) {
+    const svg = stair.querySelector<SVGElement>('svg');
+    const layers = Array.from(stair.querySelectorAll<SVGGElement>('[data-stair-layer]'));
+    band.addEventListener('pointermove', (e) => {
+      const r = band.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      svg?.style.setProperty('--ry', `${x * 14}deg`);
+      svg?.style.setProperty('--rx', `${-y * 10}deg`);
+      layers.forEach((l) => { const z = Number(l.dataset.z) || 1; l.style.transform = `translate(${x * z * 5}px, ${y * z * 4}px)`; });
+    });
+    band.addEventListener('pointerleave', () => {
+      svg?.style.setProperty('--ry', '0deg'); svg?.style.setProperty('--rx', '0deg');
+      layers.forEach((l) => { l.style.transform = ''; });
+    });
+  }
 
   // ---------- 숫자 카운터: 화면에 들어오면 0부터 올라감 ----------
   $$('[data-count]').forEach((el) => {
@@ -350,3 +377,6 @@ if (!reduced) {
   resort();
   window.addEventListener('load', resort, { once: true });
 }
+
+// 동작 줄이기: 계단 단계를 처음부터 모두 켠 상태로 보여줌
+if (reduced) document.querySelectorAll('[data-stair-step]').forEach((e) => e.classList.add('is-on'));
