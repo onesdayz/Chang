@@ -217,7 +217,7 @@ html.lenis, html.lenis body { height: auto; }
 .biz-item__panel-inner { position: relative; padding: 0 1.25rem 1.5rem; }
 .biz-feat { display: flex; gap: .85rem; border-radius: .9rem; background: #fff; padding: 1rem 1.1rem; outline: 1px solid rgb(23 25 29 / .06); }
 @media (min-width: 640px) {
-  .biz-item__toggle > span:not(.biz-item__plus) { display: inline; }
+  .biz-item__head:not([aria-expanded="true"]) .biz-more__open, .biz-item__head[aria-expanded="true"] .biz-more__close { display: inline; }
   .biz-item__head { padding: 1.5rem 1.75rem; }
   .biz-item__panel-inner { padding: 0 1.75rem 2rem; }
 }
@@ -229,10 +229,12 @@ html.lenis, html.lenis body { height: auto; }
   .biz-item.is-open { flex-grow: 5.2; }
   .biz-item__head { height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; padding: 1.75rem; }
   .biz-item__no { top: 1.5rem; left: 1.75rem; font-size: .9rem; }
-  .biz-item__art { position: absolute; top: 3.5rem; left: 50%; width: 12rem; height: 10rem; transform: translateX(-50%); }
+  .biz-item__art { position: absolute; top: 3rem; left: 50%; width: 12rem; height: 9.5rem; transform: translateX(-50%); }
   .biz-item:hover .biz-item__art img { transform: translateY(-6px) scale(1.05); }
   .biz-item__text { margin-bottom: 1.25rem; }
   .biz-item__title { font-size: 1.5rem; }
+  /* 요약이 2줄이든 3줄이든 제목 높이가 같도록 3줄 높이를 확보 */
+  .biz-item:not(.is-open) .biz-item__summary { min-height: 4.8em; }
   /* 다른 카드가 열린 상태: 세로 띠 */
   .has-open .biz-item:not(.is-open) .biz-item__text,
   .has-open .biz-item:not(.is-open) .biz-item__art,
