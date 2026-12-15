@@ -158,6 +158,15 @@ if (!reduced) {
     });
   });
 
+  // ---------- 문장 띠: 스크롤에 따라 단어가 차례로 밝아짐 ----------
+  $$('[data-words]').forEach((el) => {
+    const words = $$('.word', el);
+    ScrollTrigger.create({
+      trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true,
+      onUpdate: (self) => { const k = Math.round(self.progress * words.length); words.forEach((w, i) => w.classList.toggle('is-lit', i < k)); },
+    });
+  });
+
   // ---------- 숫자 카운터: 화면에 들어오면 0부터 올라감 ----------
   $$('[data-count]').forEach((el) => {
     const to = Number(el.dataset.count) || 0;

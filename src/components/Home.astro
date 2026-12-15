@@ -44,7 +44,7 @@ import NodeArt from './NodeArt.astro';
       <p class="flex items-center gap-3 text-xs font-semibold tracking-[0.25em] text-[#f5a623]" data-hero>
         <span class="h-px w-10 bg-[#f5a623]"></span>{c.hero.eyebrow}
       </p>
-      <h1 class="mt-5 text-4xl leading-[1.15] font-bold tracking-tight md:text-5xl xl:text-6xl">
+      <h1 class="mt-5 text-[2.6rem] leading-[1.08] font-extrabold tracking-[-0.04em] md:text-6xl xl:text-[5.4rem]">
         {c.hero.title.map((line, i) => (
           <span class="line-mask"><span class={`block ${i === 1 ? 'text-gradient-warm' : ''}`} data-hero-line>{line}</span></span>
         ))}
@@ -111,14 +111,13 @@ import NodeArt from './NodeArt.astro';
 <!-- ABOUT -->
 <section id="about" class="mx-auto max-w-7xl px-6 py-24 md:py-32">
   <div data-reveal>
-    <p class="eyebrow">{c.about.eyebrow}</p>
-    <h2 class="section-title">{c.about.title}</h2>
+    <p class="eyebrow">{c.about.eyebrow}<span class="eyebrow-sub">{c.about.title}</span></p>
   </div>
   <!-- 소개: 왼쪽 두 톤 큰 문장 / 오른쪽 설명, 아래 숫자 카운터 -->
-  <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-12">
-    <p class="split-statement lg:col-span-7" data-reveal>
+  <div class="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-12">
+    <h2 class="split-statement lg:col-span-7" data-reveal>
       {c.about.headline.map((line, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : 'text-navy-900'}`}>{line}</span>)}
-    </p>
+    </h2>
     <div class="lg:col-span-5 lg:pt-3" data-reveal>
       <div class="flex items-start gap-5">
         <p class="text-lg leading-relaxed text-neutral-600">{c.about.body}</p>
@@ -143,8 +142,8 @@ import NodeArt from './NodeArt.astro';
 
   <!-- 그룹 네트워크 -->
   <div class="mt-28" data-reveal>
-    <p class="eyebrow">{c.network.eyebrow}</p>
-    <h3 class="section-title">{c.network.title}</h3>
+    <p class="eyebrow">{c.network.eyebrow}<span class="eyebrow-sub">{c.network.title}</span></p>
+    <h3 class="section-title display-title">{c.network.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h3>
   </div>
   <ol class="mt-12 grid gap-6 md:grid-cols-3">
     {c.network.nodes.map((n, i) => (
@@ -171,8 +170,8 @@ import NodeArt from './NodeArt.astro';
 <section id="affiliates" class="bg-neutral-50 py-24 md:py-32">
   <div class="mx-auto max-w-7xl px-6">
     <div data-reveal>
-      <p class="eyebrow">{c.affiliates.eyebrow}</p>
-      <h2 class="section-title">{c.affiliates.title}</h2>
+      <p class="eyebrow">{c.affiliates.eyebrow}<span class="eyebrow-sub">{c.affiliates.title}</span></p>
+    <h2 class="section-title display-title">{c.affiliates.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
     </div>
     <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {c.affiliates.items.map((a) => (
@@ -195,8 +194,8 @@ import NodeArt from './NodeArt.astro';
 <!-- BUSINESS -->
 <section id="business" class="mx-auto max-w-7xl px-6 py-24 md:py-32">
   <div data-reveal>
-    <p class="eyebrow">{c.business.eyebrow}</p>
-    <h2 class="section-title">{c.business.title}</h2>
+    <p class="eyebrow">{c.business.eyebrow}<span class="eyebrow-sub">{c.business.title}</span></p>
+    <h2 class="section-title display-title">{c.business.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
   </div>
   <!-- 개요 카드 + 접고 펼치는 상세. 상세는 모바일에선 카드 바로 아래, 2열 이상에선 카드 묶음 아래에 펼쳐짐 -->
   <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-biz-accordion>
@@ -277,8 +276,8 @@ import NodeArt from './NodeArt.astro';
   <div class="mx-auto w-full max-w-7xl px-6">
     <div class="flex items-end justify-between gap-6 border-b border-black/[.06] pb-8" data-reveal>
       <div>
-        <p class="eyebrow">{c.process.eyebrow}</p>
-        <h2 class="section-title">{c.process.title}</h2>
+        <p class="eyebrow">{c.process.eyebrow}<span class="eyebrow-sub">{c.process.title}</span></p>
+    <h2 class="section-title display-title">{c.process.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
       </div>
       <img {...illust('process')} sizes="(min-width: 1024px) 240px, 112px" alt="" loading="lazy" decoding="async" class="w-28 sm:w-40 lg:w-60" data-float />
     </div>
@@ -302,8 +301,8 @@ import NodeArt from './NodeArt.astro';
 <!-- BRANDS -->
 <section id="brands" class="mx-auto max-w-7xl px-6 py-24 md:py-32">
   <div data-reveal>
-    <p class="eyebrow">{c.brands.eyebrow}</p>
-    <h2 class="section-title">{c.brands.title}</h2>
+    <p class="eyebrow">{c.brands.eyebrow}<span class="eyebrow-sub">{c.brands.title}</span></p>
+    <h2 class="section-title display-title">{c.brands.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
     <p class="mt-4 text-neutral-600">{c.brands.caption}</p>
   </div>
   <div class="mt-12 rounded-2xl bg-navy-50 p-4 md:p-6" data-reveal>
@@ -324,12 +323,24 @@ import NodeArt from './NodeArt.astro';
   </ul>
 </section>
 
+<!-- 스크롤에 따라 단어가 차례로 밝아지는 문장 띠 -->
+<section class="statement-band relative overflow-hidden bg-[#061f3a] py-32 text-white md:py-44">
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <span class="orb left-[-12rem] top-[-10rem] size-[30rem] bg-blue/25"></span>
+    <span class="orb right-[-10rem] bottom-[-12rem] size-[32rem] bg-brand/20"></span>
+    <div class="hero-floor hero-floor--blue opacity-50"></div>
+  </div>
+  <p class="relative mx-auto max-w-6xl px-6 text-[2rem] leading-[1.25] font-extrabold tracking-[-0.03em] md:text-5xl xl:text-[4rem]" data-words>
+    {(lang === 'zh' ? Array.from(c.statement) : c.statement.split(' ')).map((w) => <span class="word">{w}{lang === 'zh' ? '' : ' '}</span>)}
+  </p>
+</section>
+
 <!-- WHY -->
 <section class="bg-neutral-50 py-24 md:py-32">
   <div class="mx-auto max-w-7xl px-6">
     <div data-reveal>
-      <p class="eyebrow">{c.why.eyebrow}</p>
-      <h2 class="section-title">{c.why.title}</h2>
+      <p class="eyebrow">{c.why.eyebrow}<span class="eyebrow-sub">{c.why.title}</span></p>
+    <h2 class="section-title display-title">{c.why.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
     </div>
     <ul class="mt-12 grid gap-5 md:grid-cols-2">
       {c.why.items.map((w, i) => (
@@ -352,23 +363,29 @@ import NodeArt from './NodeArt.astro';
     <span class="orb right-[-8rem] bottom-[-10rem] size-[30rem] bg-brand/30" data-depth="-0.3"></span>
     <div class="hero-floor on-dark opacity-60"></div>
   </div>
-  <div class="relative mx-auto max-w-7xl px-6 text-center">
-    <div class="mx-auto mb-4 w-36 md:w-44" data-reveal="rise">
-      <img {...illust('contact')} sizes="176px" alt="" loading="lazy" decoding="async" class="illust-img" data-float />
+  <div class="relative mx-auto max-w-7xl px-6">
+    <div class="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div>
+        <p class="text-xs font-semibold tracking-[0.25em] text-sky" data-reveal>{c.contact.eyebrow}</p>
+        <h2 class="cta-title mt-6" data-reveal>
+          {c.contact.title.replace('，', '，|').replace(', ', ',|').split('|').map((l, i) => <span class={`block ${i === 0 ? 'text-white/40' : 'text-white'}`}>{l}</span>)}
+        </h2>
+      </div>
+      <div class="flex items-center gap-6 lg:flex-col lg:items-end" data-reveal>
+        <img {...illust('contact')} sizes="176px" alt="" loading="lazy" decoding="async" class="w-28 md:w-40" data-float />
+        <!-- TODO: 문의 이메일은 src/i18n/content.ts 의 CONTACT_EMAIL 에서 설정 -->
+        <a href={contactHref} class="btn-shine inline-flex items-center gap-3 rounded-full bg-brand py-4 pr-4 pl-8 text-lg font-semibold transition hover:bg-brand-dark" data-magnetic>
+          {c.contact.cta}<span class="flex size-10 items-center justify-center rounded-full bg-white text-brand"><Icon name="arrow" class="size-5" /></span>
+        </a>
+      </div>
     </div>
-    <p class="text-xs font-semibold tracking-[0.25em] text-sky" data-reveal>{c.contact.eyebrow}</p>
-    <h2 class="mx-auto mt-4 max-w-3xl text-3xl leading-snug font-bold md:text-4xl" data-reveal>{c.contact.title}</h2>
-    <!-- TODO: 문의 이메일은 src/i18n/content.ts 의 CONTACT_EMAIL 에서 설정 -->
-    <a href={contactHref} class="mt-10 inline-flex items-center gap-2 rounded-md bg-brand px-8 py-4 font-semibold transition hover:bg-brand-dark" data-reveal>
-      <Icon name="mail" class="size-5" />{c.contact.cta}
-    </a>
-    <ul class="mt-16 grid gap-5 text-left md:grid-cols-3">
-      {c.contact.offices.map((o) => (
-        <li class="glass rounded-2xl p-7" data-reveal="flip" data-tilt>
+    <ul class="mt-20 grid border-t border-white/15 md:grid-cols-3">
+      {c.contact.offices.map((o, i) => (
+        <li class={`border-b border-white/15 py-7 md:border-b-0 md:py-9 ${i > 0 ? 'md:border-l md:pl-8' : ''} ${i < 2 ? 'md:pr-8' : ''}`} data-reveal>
           <p class="text-xs font-bold tracking-[0.2em] text-sky">{o.region}</p>
-          <p class="mt-3 font-bold">{o.name}</p>
+          <p class="mt-3 text-lg font-bold">{o.name}</p>
           <!-- TODO: 주소·전화·이메일 -->
-          <p class="mt-4 text-sm text-white/50">{c.contact.pending}</p>
+          <p class="mt-3 text-sm text-white/50">{c.contact.pending}</p>
         </li>
       ))}
     </ul>
