@@ -361,8 +361,8 @@ section:has(.ghost-word) { isolation: isolate; }
 [data-bleed] { will-change: clip-path; }
 
 /* 줄바꿈: 제목은 줄 길이를 고르게, 본문은 마지막 줄에 한 글자만 남지 않게 */
-h1, h2, h3, .biz-item__title, .cta-title > span, .statement-text { text-wrap: balance; }
-p, li, dd, dt { text-wrap: pretty; }
+h1, h2, h3, .biz-item__title, .cta-title > span, .statement-text { text-wrap-style: balance; }
+p, li, dd, dt { text-wrap-style: pretty; }
 
 /* 문장 띠 보조 그래픽: 아이소메트릭 계단 */
 .stair { perspective: 1100px; }
