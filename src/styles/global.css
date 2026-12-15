@@ -116,8 +116,10 @@ html.lenis, html.lenis body { height: auto; }
 .process-step { transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
 .process-pinned .process-step { opacity: .3; transform: translateY(10px); }
 .process-pinned .process-step.is-on { opacity: 1; transform: none; }
-.globe-host { mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); }
+/* 모바일: 가장자리 흐림은 지구본 그림(canvas)에만 적용하고, 거점 이름표(송도 등)는 마스크 밖에 두어 또렷하게 보이게 함 */
+.globe-host > canvas { mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); }
 @media (min-width: 1024px) {
+  .globe-host > canvas { mask-image: none; -webkit-mask-image: none; }
   .globe-host { mask-image: linear-gradient(to right, transparent 0, #000 18%); -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%); }
 }
 .globe-label[data-side="up"] .globe-label__card { top: auto; bottom: 14px; left: 0; transform: translateX(-50%); text-align: center; }
@@ -411,3 +413,6 @@ p, li, dd, dt { text-wrap-style: pretty; }
 /* 중국어 긴 문장: 구두점에서만 줄을 바꿔 단어가 갈라지지 않게 */
 :lang(zh) .cta-title > span { word-break: keep-all; overflow-wrap: anywhere; }
 .office-card { overflow: hidden; }
+
+/* 거점 이름표는 지구본 그림 위에 */
+[data-globe-labels] { z-index: 2; }
