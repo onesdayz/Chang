@@ -141,11 +141,27 @@ if (!reduced) {
       clearProps: 'transform,transformPerspective,transformOrigin',
     }),
   });
+  // ---------- 협업 브랜드: 카드가 아래에서 접혀 올라오고 → 로고가 또렷해지며 → 빛이 한 번 훑고 지나감 ----------
   $$('[data-pop-group]').forEach((group) => {
-    gsap.from($$('[data-pop]', group), {
-      opacity: 0, scale: 0.6, rotateY: 60, transformPerspective: 800, duration: 0.8, ease: 'back.out(1.6)',
-      stagger: { each: 0.05, from: 'center' }, clearProps: 'transform',
-      scrollTrigger: { trigger: group, start: 'top 85%', once: true },
+    const cards = $$('[data-pop]', group);
+    const logos = cards.map((c) => c.querySelector('img')).filter(Boolean) as HTMLElement[];
+    const shines = cards.map((c) => {
+      const sh = document.createElement('span');
+      sh.className = 'brand-shine';
+      c.append(sh);
+      return sh;
+    });
+    gsap.set(cards, { autoAlpha: 0, y: 70, rotateX: -75, transformPerspective: 900, transformOrigin: '50% 100%' });
+    gsap.set(logos, { autoAlpha: 0, scale: 0.55, filter: 'blur(10px)' });
+    gsap.set(shines, { xPercent: -130 });
+    ScrollTrigger.create({
+      trigger: group, start: 'top 85%', once: true,
+      onEnter: () => {
+        gsap.timeline()
+          .to(cards, { autoAlpha: 1, y: 0, rotateX: 0, duration: 1, ease: 'power3.out', stagger: { each: 0.08, from: 'start' }, clearProps: 'transform,transformPerspective,transformOrigin' })
+          .to(logos, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 0.8, ease: 'back.out(2.2)', stagger: 0.08, clearProps: 'filter' }, 0.3)
+          .to(shines, { xPercent: 130, duration: 0.9, ease: 'power2.inOut', stagger: 0.08 }, 0.7);
+      },
     });
   });
 
@@ -195,13 +211,12 @@ if (!reduced) {
     return () => document.documentElement.classList.remove('process-pinned');
   });
   mm.add('(max-width: 1023px)', () => {
-    steps.forEach((s) => s.classList.add('is-on'));
+    // 세로 타임라인: 단계가 화면 가운데쯤 오면 차례로 켜짐
+    const sts = steps.map((st) => ScrollTrigger.create({ trigger: st, start: 'top 72%', onEnter: () => st.classList.add('is-on'), onLeaveBack: () => st.classList.remove('is-on') }));
+    return () => sts.forEach((t) => t.kill());
   });
-  $$('[data-step] .step-orb').forEach((s) => {
-    gsap.from(s, {
-      scale: 0.4, rotate: -90, duration: 0.9, ease: 'back.out(1.8)',
-      scrollTrigger: { trigger: s, start: 'top 85%', once: true },
-    });
+  $$('[data-step] .step-node').forEach((s) => {
+    gsap.from(s, { scale: 0.3, duration: 0.8, ease: 'back.out(2)', scrollTrigger: { trigger: s, start: 'top 88%', once: true } });
   });
 
   // ---------- 3D 기울기 카드 (마우스 사용 시) ----------

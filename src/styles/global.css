@@ -113,8 +113,6 @@ html.lenis, html.lenis body { height: auto; }
   .hero-floor, .scroll-cue::after, [data-float] { animation: none; }
 }
 
-.step-orb { transition: filter .5s, background-color .5s; }
-.process-step.is-on .step-orb { filter: drop-shadow(0 10px 24px rgb(227 55 13 / .45)); }
 .process-step { transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
 .process-pinned .process-step { opacity: .3; transform: translateY(10px); }
 .process-pinned .process-step.is-on { opacity: 1; transform: none; }
@@ -220,3 +218,44 @@ html.lenis, html.lenis body { height: auto; }
 [data-words] .word.is-lit { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { [data-words] .word { opacity: 1; } }
 .cta-title { font-size: clamp(2.5rem, 6vw, 5.6rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.04em; }
+
+/* 협업 브랜드 등장 시 훑고 지나가는 빛 */
+.brand-shine { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(47 107 236 / .16) 45%, rgb(240 90 26 / .18) 55%, transparent 70%); }
+.brand-card img { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.brand-card:hover img { transform: scale(1.08); }
+
+/* ---------- 협업 프로세스 타임라인 ---------- */
+.process-step { --stage: #262a30; position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1rem; }
+.process-step.stage-b { --stage: #2f6bec; }
+.process-step.stage-c { --stage: #f05a1a; }
+.step-node { position: relative; z-index: 2; display: flex; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; border-radius: 9999px;
+  background: #fff; color: #9aa1ab; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  box-shadow: 0 0 0 6px var(--color-navy-50), inset 0 0 0 2px rgb(23 25 29 / .12); transition: background-color .45s, color .45s, box-shadow .45s, transform .45s cubic-bezier(.2,.7,.2,1); }
+.process-step.is-on .step-node { background: var(--stage); color: #fff; transform: scale(1.06);
+  box-shadow: 0 0 0 6px var(--color-navy-50), 0 12px 28px -8px color-mix(in srgb, var(--stage) 70%, transparent); }
+.step-card { border-radius: 1rem; background: #fff; padding: 1.25rem 1.4rem; box-shadow: 0 14px 34px -26px rgb(23 25 29 / .5); outline: 1px solid rgb(23 25 29 / .06);
+  border-top: 3px solid transparent; transition: border-color .45s, transform .45s cubic-bezier(.2,.7,.2,1); }
+.process-step.is-on .step-card { border-top-color: var(--stage); }
+.step-icon { display: flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border-radius: .75rem;
+  color: var(--stage); background: color-mix(in srgb, var(--stage) 12%, #fff); transition: background-color .45s, color .45s; }
+.process-step.is-on .step-icon { background: var(--stage); color: #fff; }
+/* 세로 연결선(태블릿·모바일): 각 단계 노드 아래로 다음 단계까지 */
+.process-step:not(:last-child)::after { content: ""; position: absolute; left: calc(1.75rem - 1px); top: 3.5rem; bottom: -1rem; width: 2px;
+  background: rgb(23 25 29 / .12); transition: background-color .45s; }
+.process-step.is-on:not(:last-child)::after { background: var(--stage); }
+.process-rail { display: none; }
+@media (min-width: 1024px) {
+  .process-step { display: block; }
+  .process-step:not(:last-child)::after { display: none; }
+  .step-node { width: 4.5rem; height: 4.5rem; font-size: 1.3rem; }
+  .step-card { margin-top: 1.5rem; padding: 1.5rem; min-height: 11.5rem; }
+  /* 가로 연결선: 첫 노드 중심 → 마지막 노드 중심 */
+  .process-rail { display: block; position: absolute; top: calc(2.25rem - 1px); left: 2.25rem; right: calc((100% - 5rem) / 5 - 2.25rem); height: 2px; background: rgb(23 25 29 / .12); }
+  .process-rail__fill { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, #262a30 0%, #2f6bec 45%, #2f6bec 75%, #f05a1a 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .process-step .step-node { background: var(--stage); color: #fff; }
+  .process-step .step-card { border-top-color: var(--stage); }
+  .process-step .step-icon { background: var(--stage); color: #fff; }
+}

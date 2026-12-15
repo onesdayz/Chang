@@ -281,16 +281,20 @@ import NodeArt from './NodeArt.astro';
       </div>
       <img {...illust('process')} sizes="(min-width: 1024px) 240px, 112px" alt="" loading="lazy" decoding="async" class="w-28 sm:w-40 lg:w-60" data-float />
     </div>
-    <ol class="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
-      <span class="absolute top-10 right-[10%] left-[10%] hidden h-0.5 bg-navy-900/15 lg:block" aria-hidden="true"><span class="absolute inset-0 origin-left bg-gradient-to-r from-blue via-blue to-brand" data-process-fill></span></span>
+    <!-- 단계가 한 줄로 이어지는 타임라인: PC는 가로, 태블릿·모바일은 세로 -->
+    <ol class="process-track relative mt-14 grid gap-4 lg:grid-cols-5 lg:gap-5">
+      <span class="process-rail" aria-hidden="true"><span class="process-rail__fill" data-process-fill></span></span>
       {c.process.steps.map((s, i) => (
-        <li class="process-step relative flex flex-col items-center text-center" data-step>
-          <span class={`step-orb flex size-20 items-center justify-center rounded-full text-white ring-8 ring-navy-50 ${i === 4 ? 'bg-brand' : i >= 2 ? 'bg-blue' : 'bg-navy-900'}`}>
-            <Icon name={s.icon} class="size-8" />
-          </span>
-          <span class="mt-5 text-xs font-bold tracking-widest text-brand">STEP 0{i + 1}</span>
-          <p class="mt-2 text-lg font-bold text-navy-900">{s.title}</p>
-          <p class="mt-2 max-w-[14rem] text-sm leading-relaxed text-neutral-600">{s.desc}</p>
+        <li class={`process-step stage-${i === 4 ? 'c' : i >= 2 ? 'b' : 'a'}`} data-step>
+          <span class="step-node" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="step-card">
+            <div class="flex items-center gap-3">
+              <span class="step-icon"><Icon name={s.icon} class="size-5" /></span>
+              <span class="text-xs font-bold tracking-[0.2em] text-neutral-400">STEP {String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <p class="mt-4 text-lg leading-snug font-bold text-navy-900 md:text-xl">{s.title}</p>
+            <p class="mt-2 text-sm leading-relaxed text-neutral-600">{s.desc}</p>
+          </div>
         </li>
       ))}
     </ol>
@@ -305,10 +309,10 @@ import NodeArt from './NodeArt.astro';
     <h2 class="section-title display-title">{c.brands.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
     <p class="mt-4 text-neutral-600">{c.brands.caption}</p>
   </div>
-  <div class="mt-12 rounded-2xl bg-navy-50 p-4 md:p-6" data-reveal>
+  <div class="mt-12 rounded-2xl bg-navy-50 p-4 md:p-6">
     <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-pop-group>
       {brands.filter((b) => b.group).map((b) => (
-        <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
+        <li class="brand-card relative flex h-24 items-center justify-center overflow-hidden rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
           <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-12 w-auto max-w-full object-contain" loading="lazy" />
         </li>
       ))}
@@ -316,7 +320,7 @@ import NodeArt from './NodeArt.astro';
   </div>
   <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" data-pop-group>
     {brands.filter((b) => !b.group).map((b) => (
-      <li class="flex h-24 items-center justify-center rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
+      <li class="brand-card relative flex h-24 items-center justify-center overflow-hidden rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
         <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-14 w-auto max-w-full object-contain" loading="lazy" />
       </li>
     ))}
