@@ -139,6 +139,3 @@ html.lenis, html.lenis body { height: auto; }
 .globe-host--dark .globe-label__card { background: rgb(6 31 58 / .7); border: 1px solid rgb(255 255 255 / .15); box-shadow: none; color: #fff; }
 .hero .scroll-cue { background: rgb(255 255 255 / .25); }
 .hero .scroll-cue::after { background: #f5a623; }
-
-/* 상단 띠형 히어로: 지구본은 글자 뒤 배경. 좁은 화면에서는 라벨이 글자와 겹치지 않게 숨김 */
-@media (max-width: 1023px) { .globe-host--band [data-globe-labels] { display: none !important; } }
