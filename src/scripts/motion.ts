@@ -255,7 +255,9 @@ if (!reduced) {
     });
   });
 
-  // ---------- 협업 프로세스: 데스크톱에서는 화면을 고정하고 스크롤에 따라 길이 이어지며 단계가 켜짐 ----------
+  // ---------- 협업 프로세스: 데스크톱에서는 스크롤에 따라 길이 이어지며 단계가 켜짐 ----------
+  // 예전에는 화면을 고정(pin)했는데, 스크롤이 그 구간에서 멈춘 듯 걸려 렉처럼 느껴져서
+  // 화면은 그대로 흘러가고 선과 단계만 스크롤 위치에 맞춰 채워지게 바꿈
   const fill = document.querySelector<HTMLElement>('[data-process-fill]');
   const steps = $$('[data-step]');
   const lightUp = (p: number) => steps.forEach((s, i) => s.classList.toggle('is-on', p >= i / (steps.length - 1) - 0.02));
@@ -266,7 +268,7 @@ if (!reduced) {
     document.documentElement.classList.add('process-pinned');
     gsap.fromTo(fill, { scaleX: 0 }, {
       scaleX: 1, ease: 'none',
-      scrollTrigger: { trigger: sec, start: 'top top', end: '+=140%', pin: true, scrub: 0.6, onUpdate: (self) => lightUp(self.progress) },
+      scrollTrigger: { trigger: sec.querySelector('.process-track') ?? sec, start: 'top 85%', end: 'bottom 70%', scrub: 0.4, onUpdate: (self) => lightUp(self.progress) },
     });
     return () => document.documentElement.classList.remove('process-pinned');
   });
@@ -376,7 +378,7 @@ if (!reduced) {
   });
 }
 
-// 고정(pin) 구간이 나중에 만들어져도 아래쪽 효과의 시작 위치가 맞도록 화면 순서대로 다시 계산
+// 이미지·폰트가 다 불러와진 뒤 효과의 시작 위치를 화면 순서대로 다시 계산
 if (!reduced) {
   const resort = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); };
   resort();

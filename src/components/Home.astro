@@ -119,21 +119,21 @@ import StairArt from './StairArt.astro';
     <p class="eyebrow">{c.about.eyebrow}<span class="eyebrow-sub">{c.about.title}</span></p>
   </div>
   <!-- 소개: 왼쪽 두 톤 큰 문장 / 오른쪽 설명, 아래 숫자 카운터 -->
-  <div class="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-12">
-    <h2 class="split-statement lg:col-span-7" data-reveal>
+  <div class="mt-6 grid gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
+    <h2 class="split-statement md:col-span-7" data-reveal>
       {c.about.headline.map((line, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : 'text-navy-900'}`}>{line}</span>)}
     </h2>
-    <div class="lg:col-span-5 lg:pt-3" data-reveal>
+    <div class="md:col-span-5 md:pt-3" data-reveal>
       <div class="flex items-start gap-5">
         <p class="text-lg leading-relaxed text-neutral-600">{c.about.body}</p>
-        <img {...illust('hubs')} sizes="140px" alt="" loading="lazy" decoding="async" class="hidden w-28 shrink-0 sm:block xl:w-36" data-float />
+        <img {...illust('hubs')} sizes="140px" alt="" loading="lazy" decoding="async" class="hidden w-28 shrink-0 sm:block md:hidden lg:block xl:w-36" data-float />
       </div>
       <a href="#business" class="mt-8 inline-flex items-center gap-2 rounded-full border border-navy-900/20 px-5 py-2.5 text-sm font-semibold text-navy-900 transition hover:border-navy-900 hover:bg-navy-900 hover:text-white">
         {c.about.more}<Icon name="arrow" class="size-4" />
       </a>
     </div>
   </div>
-  <dl class="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 md:mt-20 lg:grid-cols-4">
+  <dl class="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 md:mt-20">
     {c.about.stats.map((st, i) => (
       <div class="stat" data-reveal>
         <dt class="order-2 mt-3 text-sm font-medium text-neutral-500 md:text-base">{st.label}</dt>
@@ -150,9 +150,9 @@ import StairArt from './StairArt.astro';
     <span class="ghost-word" data-ghost="1" aria-hidden="true">NETWORK</span><p class="eyebrow">{c.network.eyebrow}<span class="eyebrow-sub">{c.network.title}</span></p>
     <h3 class="section-title display-title">{c.network.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h3>
   </div>
-  <ol class="mt-12 grid gap-6 md:grid-cols-3">
+  <ol class="mt-12 grid gap-6 sm:grid-cols-3 sm:gap-4 md:gap-6">
     {c.network.nodes.map((n, i) => (
-      <li class="node-card relative rounded-2xl border border-neutral-200 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(11,60,110,.45)] md:p-8" data-reveal="flip" data-node-card>
+      <li class="node-card relative rounded-2xl border border-neutral-200 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(11,60,110,.45)] sm:p-4 md:p-6 lg:p-8" data-reveal="flip" data-node-card>
         <div class={`node-art ${i === 1 ? 'node-art--warm' : ''}`}>
           <NodeArt index={i} />
           <span class="absolute top-4 left-5 text-sm font-bold text-brand">0{i + 1}</span>
@@ -253,7 +253,7 @@ import StairArt from './StairArt.astro';
 </section>
 
 <!-- PROCESS -->
-<section id="process" class="bg-navy-50 py-24 md:py-32 lg:flex lg:min-h-svh lg:items-center">
+<section id="process" class="bg-navy-50 py-24 md:py-32">
   <div class="mx-auto w-full max-w-7xl px-6">
     <div class="flex items-end justify-between gap-6 border-b border-black/[.06] pb-8" data-reveal>
       <div>
@@ -334,7 +334,7 @@ import StairArt from './StairArt.astro';
       <span class="ghost-word" data-ghost="-1" aria-hidden="true">WHY CHANG</span><p class="eyebrow">{c.why.eyebrow}<span class="eyebrow-sub">{c.why.title}</span></p>
     <h2 class="section-title display-title">{c.why.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
     </div>
-    <ul class="mt-12 grid gap-5 md:grid-cols-2">
+    <ul class="mt-12 grid gap-5 sm:grid-cols-2">
       {c.why.items.map((w, i) => (
         <li class="flex min-w-0 items-start gap-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 sm:gap-6 sm:p-8" data-reveal data-tilt>
           <span class={`flex size-12 shrink-0 sm:size-14 items-center justify-center rounded-full text-white ${i === 3 ? 'bg-brand' : 'bg-navy-900'}`}><Icon name={w.icon} class="size-6 sm:size-7" /></span>
@@ -404,7 +404,7 @@ import StairArt from './StairArt.astro';
     <!-- ③ 업무 거점: 경로선으로 이어진 카드. 번호·지역 → 거점명 → 법인명 → 역할 순 -->
     <div class="mt-20 md:mt-24">
       <p class="contact-group-label" data-reveal>{c.contact.officesLabel}</p>
-      <ol class="office-track mt-6 grid gap-5 md:grid-cols-3 md:gap-6">
+      <ol class="office-track mt-6 grid gap-5 sm:grid-cols-3 sm:gap-4 md:gap-6">
         {c.contact.offices.map((o, i) => (
           <li class={`office-card ${i === 2 ? 'office-card--warm' : ''}`} data-reveal="flip">
             <div class="flex items-center justify-between">
