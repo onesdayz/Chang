@@ -159,6 +159,10 @@ const ko = {
     eyebrow: 'CONTACT',
     title: '한국 브랜드의 중국 성장, 창과 함께 시작하세요',
     cta: '협업 문의하기',
+    mailLabel: '이메일 문의',
+    copy: '주소 복사',
+    copied: '복사됨',
+    openMail: '메일 앱으로 열기',
     offices: [
       { region: 'KOREA HQ', name: 'CHANG CO., LTD.' },
       { region: 'HONG KONG', name: 'KNB COMMERCIAL HK CO., LIMITED' },
@@ -326,6 +330,10 @@ const zh: typeof ko = {
     eyebrow: 'CONTACT',
     title: '携手 CHANG，开启韩国品牌的/中国增长之路',
     cta: '合作咨询',
+    mailLabel: '邮件咨询',
+    copy: '复制邮箱',
+    copied: '已复制',
+    openMail: '用邮件应用打开',
     offices: [
       { region: 'KOREA HQ', name: 'CHANG CO., LTD.' },
       { region: 'HONG KONG', name: 'KNB COMMERCIAL HK CO., LIMITED' },
