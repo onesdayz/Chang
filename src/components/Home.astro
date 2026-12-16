@@ -49,9 +49,9 @@ import StairArt from './StairArt.astro';
       <p class="flex items-center gap-3 text-xs font-semibold tracking-[0.25em] text-[#f5a623]" data-hero>
         <span class="h-px w-10 bg-[#f5a623]"></span>{c.hero.eyebrow}
       </p>
-      <h1 class="mt-5 text-[clamp(2rem,10.4vw,2.6rem)] leading-[1.08] font-extrabold tracking-[-0.04em] md:text-6xl xl:text-[5.4rem]">
+      <h1 class="mt-5 text-[clamp(1.875rem,9vw,2.6rem)] leading-[1.08] font-extrabold tracking-[-0.04em] md:text-6xl xl:text-[5.4rem]">
         {c.hero.title.map((line, i) => (
-          <span class="line-mask"><span class={`block whitespace-nowrap ${i === 1 ? 'text-gradient-warm' : ''}`} data-hero-line>{line}</span></span>
+          <span class="line-mask"><span class={`block sm:whitespace-nowrap ${i === 1 ? 'text-gradient-warm' : ''}`} data-hero-line>{line}</span></span>
         ))}
       </h1>
       <p class="mt-8 max-w-xl text-base leading-relaxed text-white/75 md:text-lg" data-hero>{c.hero.lead}</p>
@@ -363,7 +363,7 @@ import StairArt from './StairArt.astro';
       <div>
         <p class="text-xs font-semibold tracking-[0.25em] text-sky" data-reveal>{c.contact.eyebrow}</p>
         <h2 class="cta-title mt-6" data-reveal>
-          {c.contact.title.replace('，', '，|').replace(', ', ',|').split('|').map((l, i) => <span class={`block ${i === 0 ? 'text-white/40' : 'text-white'}`}>{l.split('/').map((seg, j) => <>{j > 0 && <wbr />}<span class="nobr">{seg}</span></>)}</span>)}
+          {c.contact.title.replace('，', '，|').replace(', ', ',|').split('|').map((l, i) => <span class={`block ${i === 0 ? 'text-white/40' : 'text-white'}`}>{l.split('/').map((seg, j) => <>{j > 0 && <wbr />}{seg}</>)}</span>)}
         </h2>
       </div>
       <img {...illust('contact')} sizes="176px" alt="" loading="lazy" decoding="async" class="hidden w-40 shrink-0 md:block" data-float />
@@ -381,7 +381,7 @@ import StairArt from './StairArt.astro';
           </div>
           <p class="mt-4 text-sm leading-relaxed text-white/60">{c.contact.mailDesc}</p>
           <div class="mt-auto pt-6">
-            <p class="contact-mail__addr">{CONTACT_EMAIL}</p>
+            <p class="contact-mail__addr">{CONTACT_EMAIL.split('@')[0]}@<wbr />{CONTACT_EMAIL.split('@')[1]}</p>
             <div class="mt-5 flex flex-wrap items-center gap-3">
             <button type="button" class="btn-shine inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3 pr-5 pl-4 sm:w-auto font-semibold transition hover:bg-brand-dark" data-copy={CONTACT_EMAIL} data-copied-label={c.contact.copied}>
               <Icon name="copy" class="size-5" data-copy-icon /><Icon name="check" class="hidden size-5" data-check-icon /><span data-copy-label>{c.contact.copy}</span>
