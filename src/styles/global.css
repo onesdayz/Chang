@@ -440,3 +440,6 @@ p, li, dd, dt { text-wrap-style: pretty; }
 .contact-qrs { display: grid; grid-template-columns: repeat(2, minmax(0, 12rem)); gap: 1rem; }
 .contact-qr { margin: 0; border-radius: 1rem; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -40px rgb(0 0 0 / .8); }
 .contact-qr img { display: block; width: 100%; height: auto; }
+/* 이메일: 주소는 크게 그대로 노출 (메일 앱이 없어도 보고 복사할 수 있게) */
+.contact-mail__addr { display: block; margin-top: .6rem; font-size: clamp(1.4rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .25); text-underline-offset: .3em; transition: text-decoration-color .3s; }
+.contact-mail__addr:hover { text-decoration-color: rgb(255 255 255 / .8); }
