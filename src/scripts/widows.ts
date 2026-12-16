@@ -56,13 +56,20 @@ function segmentZh(node: Text, seg: Intl.Segmenter, isLast: boolean) {
       if (count >= 4) break;
     }
   }
+  // 가운뎃점으로 묶인 덩어리(총代理·经销 등, 단어 결합 문자 포함) 안에서는 줄을 바꾸지 않음
+  const glued = new Set<number>();
+  for (const m of s.matchAll(/\S*\u2060\S*/g)) for (let k = m.index! + 1; k < m.index! + m[0].length; k++) glued.add(k);
   const frag = document.createDocumentFragment();
+  let pos = 0;
   parts.forEach((part, i) => {
     frag.append(part);
+    pos += part.length;
+    if (glued.has(pos)) return;
     const next = parts[i + 1];
     if (!next || i + 1 >= keepFrom) return;
     // 문장부호 앞에는 경계를 넣지 않음(줄 첫머리에 부호가 오지 않게)
-    if (PUNCT.test(next) || /\s$/.test(part)) return;
+    // 가운뎃점 묶음(단어 결합 문자 \u2060) 앞뒤에도 넣지 않음
+    if (PUNCT.test(next) || /\s$/.test(part) || /\u2060$/.test(part) || /^\u2060/.test(next)) return;
     frag.append(document.createElement('wbr'));
   });
   node.replaceWith(frag);
@@ -74,8 +81,8 @@ function joinDots() {
   let n: Node | null;
   while ((n = walker.nextNode())) {
     const t = n.textContent ?? '';
-    // 짧은 낱말 묶음(10글자 이하)만 묶음. '총판·대리·TP·홍보·환자유치까지'처럼 긴 나열은 점 뒤에서 줄을 바꿀 수 있게 둠
-    if (t.includes('·') && !skip(n)) n.textContent = t.replace(/\S+/g, (w) => (w.includes('·') && w.length <= 10 ? w.replace(/(\S)·(?=\S)/g, '$1\u2060·\u2060') : w));
+    // 짧은 낱말 묶음(8글자 이하)만 묶음. '총판·대리·TP·홍보·환자유치까지'처럼 긴 나열은 점 뒤에서 줄을 바꿀 수 있게 둠
+    if (t.includes('·') && !skip(n)) n.textContent = t.replace(/\S+/g, (w) => (w.includes('·') && w.length <= 8 ? w.replace(/(\S)·(?=\S)/g, '$1\u2060·\u2060') : w));
   }
 }
 
