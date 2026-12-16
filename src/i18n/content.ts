@@ -63,7 +63,7 @@ const ko = {
       { logo: 'hotel-regen', name: '호텔 리젠', sub: 'Hotel Regen', desc: ['호텔 운영', '숙박 서비스'] },
       { logo: 'vanterra', name: '(주)반테라', sub: '万拓国际', desc: ['쇼핑몰·백화점·기차역 보세 매장', '현장 즉시 수령', '매장 라이브 방송'] },
     ],
-    caption: '무역·운영·보세 신유통·호텔을 아우르는 CHANG 그룹',
+    caption: '무역·운영·보세 신유통·호텔 사업을 아우르는 CHANG 그룹',
   },
   business: {
     display: ['네 가지 사업을', '한 번에 맡기세요'],
@@ -164,7 +164,11 @@ const ko = {
       { region: 'HONG KONG', name: 'KNB COMMERCIAL HK CO., LIMITED' },
       { region: 'SHANGHAI', name: '畅云智选(上海)贸易有限公司' },
     ],
-    pending: '주소·연락처 준비 중',
+    qr: [
+      { file: 'kakaotalk-qr', alt: '카카오톡 QR 코드. 카카오톡으로 스캔해 주세요' },
+      { file: 'wechat-qr', alt: '위챗 QR 코드. 위챗으로 스캔해 주세요' },
+    ],
+    emailLabel: '이메일로 문의하기',
   },
   footer: {
     company: '주식회사 창 · CHANG CO., LTD.',
@@ -197,7 +201,7 @@ const zh: typeof ko = {
       { icon: 'handshake', title: '结果导向的长期合作' },
     ],
     stats: [
-      { value: 3, suffix: '', label: '韩国 · 香港 · 上海 据点' },
+      { value: 3, suffix: '', label: '韩国 · 香港 · 上海' },
       { value: 4, suffix: '', label: '一站式业务领域' },
       { value: 5, suffix: '步', label: '合作流程' },
       { value: 13, suffix: '+', label: '合作品牌' },
@@ -205,7 +209,7 @@ const zh: typeof ko = {
     more: '查看业务领域',
   },
   network: {
-    display: ['三地据点，', '一个团队协同运营'],
+    display: ['三地联动，', '一个团队协同运营'],
     eyebrow: 'OUR NETWORK',
     title: '韩国 · 香港 · 上海 三地联动',
     nodes: [
@@ -223,7 +227,7 @@ const zh: typeof ko = {
       { logo: 'cyzx', name: '畅云智选（上海）贸易有限公司', sub: 'Changyun Zhixuan (Shanghai) Trading Co., Ltd.', desc: ['中国线上线下渠道运营与营销'] },
       { logo: 'knb-hk', name: 'KNB COMMERCIAL HK CO., LIMITED', sub: '', desc: ['国际贸易与资金结算中心'] },
       { logo: 'hotel-regen', name: 'Hotel Regen', sub: '', desc: ['酒店运营与住宿服务'] },
-      { logo: 'vanterra', name: '万拓国际', sub: 'VANTERRA', desc: ['购物中心、百货、火车站保税门店', '即买即提', '门店直播'] },
+      { logo: 'vanterra', name: '万拓国际', sub: 'VANTERRA', desc: ['购物中心、百货、高铁站保税门店', '即买即提', '门店直播'] },
     ],
     caption: '以 CHANG 为核心，涵盖贸易、运营、保税新零售与酒店',
   },
@@ -321,14 +325,18 @@ const zh: typeof ko = {
   },
   contact: {
     eyebrow: 'CONTACT',
-    title: '携手 CHANG，开启韩国品牌的中国增长之路',
+    title: '携手 CHANG，开启韩国品牌的/中国增长之路',
     cta: '合作咨询',
     offices: [
       { region: 'KOREA HQ', name: 'CHANG CO., LTD.' },
       { region: 'HONG KONG', name: 'KNB COMMERCIAL HK CO., LIMITED' },
       { region: 'SHANGHAI', name: '畅云智选（上海）贸易有限公司' },
     ],
-    pending: '地址与联系方式待更新',
+    qr: [
+      { file: 'kakaotalk-qr', alt: 'KakaoTalk 二维码，请使用 KakaoTalk 扫码添加' },
+      { file: 'wechat-qr', alt: '微信二维码，请使用微信扫码添加' },
+    ],
+    emailLabel: '邮件咨询',
   },
   footer: {
     company: 'CHANG CO., LTD.',
@@ -356,4 +364,4 @@ export const brands = [
 export const content: Record<Lang, typeof ko> = { ko, zh };
 
 // TODO: 문의용 이메일이 정해지면 바꿔 주세요. 정해지기 전에는 문의 버튼이 문의 섹션으로만 이동합니다.
-export const CONTACT_EMAIL = '';
+export const CONTACT_EMAIL = 'kimch@changcorp.kr';

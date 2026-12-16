@@ -361,19 +361,32 @@ import StairArt from './StairArt.astro';
       <div>
         <p class="text-xs font-semibold tracking-[0.25em] text-sky" data-reveal>{c.contact.eyebrow}</p>
         <h2 class="cta-title mt-6" data-reveal>
-          {c.contact.title.replace('，', '，|').replace(', ', ',|').split('|').map((l, i) => <span class={`block ${i === 0 ? 'text-white/40' : 'text-white'}`}>{l}</span>)}
+          {c.contact.title.replace('，', '，|').replace(', ', ',|').split('|').map((l, i) => <span class={`block ${i === 0 ? 'text-white/40' : 'text-white'}`}>{l.split('/').map((seg, j) => <>{j > 0 && <wbr />}<span class="nobr">{seg}</span></>)}</span>)}
         </h2>
       </div>
       <div class="flex items-center gap-6 lg:flex-col lg:items-end" data-reveal>
         <img {...illust('contact')} sizes="176px" alt="" loading="lazy" decoding="async" class="w-28 md:w-40" data-float />
-        <!-- TODO: 문의 이메일은 src/i18n/content.ts 의 CONTACT_EMAIL 에서 설정 -->
         <a href={contactHref} class="btn-shine inline-flex items-center gap-3 rounded-full bg-brand py-4 pr-4 pl-8 text-lg font-semibold transition hover:bg-brand-dark" data-magnetic>
           {c.contact.cta}<span class="flex size-10 items-center justify-center rounded-full bg-white text-brand"><Icon name="arrow" class="size-5" /></span>
         </a>
       </div>
     </div>
-    <!-- 3개 거점: 경로선으로 이어진 카드. 번호·지역 → 거점명 → 법인명 → 역할 → 연락처 순 -->
-    <ol class="office-track mt-20 grid gap-5 md:grid-cols-3 md:gap-6">
+    <!-- 연락 채널: 카카오톡 QR(파랑) · 위챗 QR(주황) · 이메일 -->
+    <div class="contact-channels mt-16 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-[minmax(0,15rem)_minmax(0,15rem)_minmax(0,1fr)] lg:gap-6" data-reveal>
+      {c.contact.qr.map((q) => (
+        <figure class="contact-qr">
+          <img src={url(`/images/contact/${q.file}.webp`)} width="964" height="1230" alt={q.alt} loading="lazy" decoding="async" />
+        </figure>
+      ))}
+      <a href={`mailto:${CONTACT_EMAIL}`} class="contact-mail col-span-2 lg:col-span-1">
+        <span class="text-[0.7rem] font-bold tracking-[0.22em] text-sky">EMAIL</span>
+        <span class="mt-3 text-sm text-white/60">{c.contact.emailLabel}</span>
+        <span class="contact-mail__addr">{CONTACT_EMAIL}</span>
+        <span class="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-semibold text-white/80">{c.contact.cta}<Icon name="arrow" class="size-4" /></span>
+      </a>
+    </div>
+    <!-- 3개 거점: 경로선으로 이어진 카드. 번호·지역 → 거점명 → 법인명 → 역할 순 -->
+    <ol class="office-track mt-16 grid gap-5 md:grid-cols-3 md:gap-6">
       {c.contact.offices.map((o, i) => (
         <li class={`office-card ${i === 2 ? 'office-card--warm' : ''}`} data-reveal="flip">
           <div class="flex items-center justify-between">
@@ -383,8 +396,6 @@ import StairArt from './StairArt.astro';
           <p class="mt-7 text-xl font-bold md:text-2xl">{c.network.nodes[i].place}</p>
           <p class="mt-2 text-sm text-white/60">{o.name}</p>
           <p class="mt-5 leading-relaxed text-white/80">{c.network.nodes[i].role}</p>
-          <!-- TODO: 주소·전화·이메일 -->
-          <p class="office-card__pending"><span class="office-card__pulse" aria-hidden="true"></span>{c.contact.pending}</p>
         </li>
       ))}
     </ol>
