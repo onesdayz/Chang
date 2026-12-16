@@ -9,8 +9,6 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const c = content[lang];
 const year = new Date().getFullYear();
-// 문의 버튼은 문의 섹션으로 이동. 메일 앱이 없는 PC가 많아 주소를 화면에 보여주고 복사 버튼을 둠
-const mailHref = `mailto:${CONTACT_EMAIL}`;
 const affiliateLogo: Record<string, { w: number; h: number }> = {
   cyzx: { w: 598, h: 113 },
   'knb-hk': { w: 600, h: 166 },
@@ -350,7 +348,9 @@ import StairArt from './StairArt.astro';
   </div>
 </section>
 
-<!-- CONTACT -->
+<!-- CONTACT
+     구성: ① 제목 (+ 작은 일러스트)  ② 연락 방법: 이메일 · 카카오톡 · 위챗을 한 줄의 같은 높이 카드로  ③ 업무 거점 3곳
+     이메일은 메일 앱이 없는 PC가 많아 주소를 그대로 보여주고 [주소 복사] 버튼만 둠 -->
 <section id="contact" data-bleed class="relative overflow-hidden bg-navy-900 py-24 text-white md:py-32">
   <div class="pointer-events-none absolute inset-0" aria-hidden="true">
     <span class="orb left-[-10rem] top-[-8rem] size-[28rem] bg-blue/30" data-depth="0.4"></span>
@@ -358,53 +358,61 @@ import StairArt from './StairArt.astro';
     <div class="hero-floor on-dark opacity-60"></div>
   </div>
   <div class="relative mx-auto max-w-7xl px-6">
-    <div class="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+    <!-- ① 제목 -->
+    <div class="flex items-end justify-between gap-8">
       <div>
         <p class="text-xs font-semibold tracking-[0.25em] text-sky" data-reveal>{c.contact.eyebrow}</p>
         <h2 class="cta-title mt-6" data-reveal>
           {c.contact.title.replace('，', '，|').replace(', ', ',|').split('|').map((l, i) => <span class={`block ${i === 0 ? 'text-white/40' : 'text-white'}`}>{l.split('/').map((seg, j) => <>{j > 0 && <wbr />}<span class="nobr">{seg}</span></>)}</span>)}
         </h2>
       </div>
-      <div class="flex flex-col items-start gap-6 sm:flex-row sm:items-center lg:flex-col lg:items-end lg:text-right" data-reveal>
-        <img {...illust('contact')} sizes="176px" alt="" loading="lazy" decoding="async" class="w-28 md:w-40" data-float />
-        <!-- 이메일: 주소를 그대로 보여주고 [주소 복사] 를 주 버튼으로. 메일 앱이 있는 사람을 위해 mailto 링크도 함께 -->
+      <img {...illust('contact')} sizes="176px" alt="" loading="lazy" decoding="async" class="hidden w-40 shrink-0 md:block" data-float />
+    </div>
+
+    <!-- ② 연락 방법 -->
+    <div class="mt-20 md:mt-24">
+      <p class="contact-group-label" data-reveal>{c.contact.channelsLabel}</p>
+      <div class="contact-channels mt-6" data-reveal>
         <div class="contact-mail" data-copy-root>
-          <p class="text-[0.7rem] font-bold tracking-[0.22em] text-sky">EMAIL · {c.contact.mailLabel}</p>
-          <a href={mailHref} class="contact-mail__addr">{CONTACT_EMAIL}</a>
-          <div class="mt-5 flex flex-wrap items-center gap-3 lg:justify-end">
-            <button type="button" class="btn-shine inline-flex items-center gap-2 rounded-full bg-brand py-3 pr-5 pl-4 font-semibold transition hover:bg-brand-dark" data-copy={CONTACT_EMAIL} data-copied-label={c.contact.copied}>
+          <div class="flex items-center gap-4">
+            <span class="contact-mail__icon"><Icon name="mail" class="size-5" /></span>
+            <p class="text-lg font-bold md:text-xl">{c.contact.mailLabel}</p>
+            <span class="ml-auto text-[0.7rem] font-bold tracking-[0.22em] text-sky">EMAIL</span>
+          </div>
+          <p class="mt-4 text-sm leading-relaxed text-white/60">{c.contact.mailDesc}</p>
+          <div class="mt-auto pt-6">
+            <p class="contact-mail__addr">{CONTACT_EMAIL}</p>
+            <button type="button" class="btn-shine mt-5 inline-flex items-center gap-2 rounded-full bg-brand py-3 pr-5 pl-4 font-semibold transition hover:bg-brand-dark" data-copy={CONTACT_EMAIL} data-copied-label={c.contact.copied}>
               <Icon name="copy" class="size-5" data-copy-icon /><Icon name="check" class="hidden size-5" data-check-icon /><span data-copy-label>{c.contact.copy}</span>
             </button>
-            <a href={mailHref} class="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-3 font-semibold text-white/85 transition hover:bg-white hover:text-navy-900">
-              <Icon name="mail" class="size-5" />{c.contact.openMail}
-            </a>
+            <p class="sr-only" aria-live="polite" data-copy-status></p>
           </div>
-          <p class="sr-only" aria-live="polite" data-copy-status></p>
         </div>
+        {c.contact.qr.map((q) => (
+          <figure class="contact-qr">
+            <img src={url(`/images/contact/${q.file}.webp`)} width="964" height="1230" alt={q.alt} loading="lazy" decoding="async" />
+          </figure>
+        ))}
       </div>
     </div>
-    <!-- 연락 채널: 카카오톡 QR(파랑) · 위챗 QR(주황). 이메일은 위 주소·복사 버튼 -->
-    <div class="contact-qrs mt-14" data-reveal>
-      {c.contact.qr.map((q) => (
-        <figure class="contact-qr">
-          <img src={url(`/images/contact/${q.file}.webp`)} width="964" height="1230" alt={q.alt} loading="lazy" decoding="async" />
-        </figure>
-      ))}
+
+    <!-- ③ 업무 거점: 경로선으로 이어진 카드. 번호·지역 → 거점명 → 법인명 → 역할 순 -->
+    <div class="mt-20 md:mt-24">
+      <p class="contact-group-label" data-reveal>{c.contact.officesLabel}</p>
+      <ol class="office-track mt-6 grid gap-5 md:grid-cols-3 md:gap-6">
+        {c.contact.offices.map((o, i) => (
+          <li class={`office-card ${i === 2 ? 'office-card--warm' : ''}`} data-reveal="flip">
+            <div class="flex items-center justify-between">
+              <span class="office-card__node"><span>0{i + 1}</span></span>
+              <span class="text-[0.7rem] font-bold tracking-[0.22em] text-sky">{o.region}</span>
+            </div>
+            <p class="mt-7 text-xl font-bold md:text-2xl">{c.network.nodes[i].place}</p>
+            <p class="mt-2 text-sm text-white/60">{o.name}</p>
+            <p class="mt-5 leading-relaxed text-white/80">{c.network.nodes[i].role}</p>
+          </li>
+        ))}
+      </ol>
     </div>
-    <!-- 3개 거점: 경로선으로 이어진 카드. 번호·지역 → 거점명 → 법인명 → 역할 순 -->
-    <ol class="office-track mt-16 grid gap-5 md:grid-cols-3 md:gap-6">
-      {c.contact.offices.map((o, i) => (
-        <li class={`office-card ${i === 2 ? 'office-card--warm' : ''}`} data-reveal="flip">
-          <div class="flex items-center justify-between">
-            <span class="office-card__node"><span>0{i + 1}</span></span>
-            <span class="text-[0.7rem] font-bold tracking-[0.22em] text-sky">{o.region}</span>
-          </div>
-          <p class="mt-7 text-xl font-bold md:text-2xl">{c.network.nodes[i].place}</p>
-          <p class="mt-2 text-sm text-white/60">{o.name}</p>
-          <p class="mt-5 leading-relaxed text-white/80">{c.network.nodes[i].role}</p>
-        </li>
-      ))}
-    </ol>
   </div>
 </section>
 
@@ -441,7 +449,7 @@ import StairArt from './StairArt.astro';
         try { ok = document.execCommand('copy'); } catch { ok = false; }
         ta.remove();
       }
-      if (!ok) { window.location.href = `mailto:${text}`; return; }
+      if (!ok) return;
       const done = btn.dataset.copiedLabel ?? '';
       label.textContent = done; if (status) status.textContent = done;
       btn.querySelector('[data-copy-icon]')?.classList.add('hidden');
