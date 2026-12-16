@@ -417,6 +417,8 @@ p, li, dd, dt { text-wrap-style: pretty; }
 
 /* 줄바꿈 보조: 마지막 몇 글자 묶음, 라벨은 덩어리째 줄바꿈 */
 .nobr { white-space: nowrap; }
+/* 큰 제목의 구(句) 덩어리: 구 사이에서만 줄바꿈, 구가 화면보다 길면 그 안에서 줄바꿈 (src/components/Phrases.astro) */
+.phrase { display: inline-block; max-width: 100%; }
 /* 폰 글자 크기를 키운 경우 대비: 줄을 바꿀 곳이 없어 넘칠 때만 마지막 수단으로 단어 안에서 줄바꿈 */
 main :is(h1, h2, h3, p, li, dt, dd, span) { overflow-wrap: break-word; }
 .eyebrow { display: flex; flex-wrap: wrap; align-items: center; row-gap: .35rem; }

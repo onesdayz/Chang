@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Phrases from './Phrases.astro';
 import { type Lang, useTranslations } from '../i18n/ui';
 import { content, brands, CONTACT_EMAIL } from '../i18n/content';
 import { url } from '../lib/url';
@@ -121,7 +122,7 @@ import StairArt from './StairArt.astro';
   <!-- 소개: 왼쪽 두 톤 큰 문장 / 오른쪽 설명, 아래 숫자 카운터 -->
   <div class="mt-6 grid gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
     <h2 class="split-statement md:col-span-7" data-reveal>
-      {c.about.headline.map((line, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : 'text-navy-900'}`}>{line}</span>)}
+      {c.about.headline.map((line, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : 'text-navy-900'}`}><Phrases text={line} /></span>)}
     </h2>
     <div class="md:col-span-5 md:pt-3" data-reveal>
       <div class="flex items-start gap-5">
@@ -148,7 +149,7 @@ import StairArt from './StairArt.astro';
   <!-- 그룹 네트워크 -->
   <div class="mt-28" data-reveal>
     <span class="ghost-word" data-ghost="1" aria-hidden="true">NETWORK</span><p class="eyebrow">{c.network.eyebrow}<span class="eyebrow-sub">{c.network.title}</span></p>
-    <h3 class="section-title display-title">{c.network.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h3>
+    <h3 class="section-title display-title">{c.network.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}><Phrases text={l} /></span>)}</h3>
   </div>
   <ol class="mt-12 grid gap-6 sm:grid-cols-3 sm:gap-4 md:gap-6">
     {c.network.nodes.map((n, i) => (
@@ -176,7 +177,7 @@ import StairArt from './StairArt.astro';
   <div class="mx-auto max-w-7xl px-6">
     <div data-reveal>
       <span class="ghost-word" data-ghost="-1" aria-hidden="true">FAMILY</span><p class="eyebrow">{c.affiliates.eyebrow}<span class="eyebrow-sub">{c.affiliates.title}</span></p>
-    <h2 class="section-title display-title">{c.affiliates.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
+    <h2 class="section-title display-title">{c.affiliates.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}><Phrases text={l} /></span>)}</h2>
     </div>
     <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {c.affiliates.items.map((a) => (
@@ -200,7 +201,7 @@ import StairArt from './StairArt.astro';
 <section id="business" class="mx-auto max-w-7xl px-6 py-24 md:py-32">
   <div data-reveal>
     <span class="ghost-word" data-ghost="1" aria-hidden="true">BUSINESS</span><p class="eyebrow">{c.business.eyebrow}<span class="eyebrow-sub">{c.business.title}</span></p>
-    <h2 class="section-title display-title">{c.business.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
+    <h2 class="section-title display-title">{c.business.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}><Phrases text={l} /></span>)}</h2>
   </div>
   <!-- 카드 자체가 펼쳐지는 아코디언: PC는 누른 카드가 가로로 넓어지고 나머지는 세로 띠로 접힘, 모바일은 카드 안에서 아래로 펼쳐짐 -->
   <div class="biz-acc mt-12" data-biz-accordion>
@@ -256,11 +257,11 @@ import StairArt from './StairArt.astro';
 <section id="process" class="bg-navy-50 py-24 md:py-32">
   <div class="mx-auto w-full max-w-7xl px-6">
     <div class="flex items-end justify-between gap-6 border-b border-black/[.06] pb-8" data-reveal>
-      <div>
+      <div class="min-w-0 flex-1">
         <span class="ghost-word" data-ghost="-1" aria-hidden="true">PROCESS</span><p class="eyebrow">{c.process.eyebrow}<span class="eyebrow-sub">{c.process.title}</span></p>
-    <h2 class="section-title display-title">{c.process.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
+    <h2 class="section-title display-title">{c.process.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}><Phrases text={l} /></span>)}</h2>
       </div>
-      <img {...illust('process')} sizes="(min-width: 1024px) 240px, 112px" alt="" loading="lazy" decoding="async" class="w-28 sm:w-40 lg:w-60" data-float />
+      <img {...illust('process')} sizes="(min-width: 1024px) 240px, 112px" alt="" loading="lazy" decoding="async" class="hidden w-40 shrink-0 sm:block lg:w-60" data-float />
     </div>
     <!-- 단계가 한 줄로 이어지는 타임라인: PC는 가로, 태블릿·모바일은 세로 -->
     <ol class="process-track relative mt-14 grid gap-4 lg:grid-cols-5 lg:gap-5">
@@ -287,7 +288,7 @@ import StairArt from './StairArt.astro';
 <section id="brands" class="mx-auto max-w-7xl px-6 py-24 md:py-32">
   <div data-reveal>
     <span class="ghost-word" data-ghost="1" aria-hidden="true">PARTNERS</span><p class="eyebrow">{c.brands.eyebrow}<span class="eyebrow-sub">{c.brands.title}</span></p>
-    <h2 class="section-title display-title">{c.brands.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
+    <h2 class="section-title display-title">{c.brands.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}><Phrases text={l} /></span>)}</h2>
     <p class="mt-4 text-neutral-600">{c.brands.caption}</p>
   </div>
   <div class="mt-12 rounded-2xl bg-navy-50 p-4 md:p-6">
@@ -332,7 +333,7 @@ import StairArt from './StairArt.astro';
   <div class="mx-auto max-w-7xl px-6">
     <div data-reveal>
       <span class="ghost-word" data-ghost="-1" aria-hidden="true">WHY CHANG</span><p class="eyebrow">{c.why.eyebrow}<span class="eyebrow-sub">{c.why.title}</span></p>
-    <h2 class="section-title display-title">{c.why.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}>{l}</span>)}</h2>
+    <h2 class="section-title display-title">{c.why.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}><Phrases text={l} /></span>)}</h2>
     </div>
     <ul class="mt-12 grid gap-5 sm:grid-cols-2">
       {c.why.items.map((w, i) => (
@@ -363,7 +364,7 @@ import StairArt from './StairArt.astro';
       <div>
         <p class="text-xs font-semibold tracking-[0.25em] text-sky" data-reveal>{c.contact.eyebrow}</p>
         <h2 class="cta-title mt-6" data-reveal>
-          {c.contact.title.replace('，', '，|').replace(', ', ',|').split('|').map((l, i) => <span class={`block ${i === 0 ? 'text-white/40' : 'text-white'}`}>{l.split('/').map((seg, j) => <>{j > 0 && <wbr />}{seg}</>)}</span>)}
+          {c.contact.title.replace('，', '，|').replace(', ', ',|').split('|').map((l, i) => <span class={`block ${i === 0 ? 'text-white/40' : 'text-white'}`}><Phrases text={l} /></span>)}
         </h2>
       </div>
       <img {...illust('contact')} sizes="176px" alt="" loading="lazy" decoding="async" class="hidden w-40 shrink-0 md:block" data-float />
