@@ -300,9 +300,9 @@ import StairArt from './StairArt.astro';
       ))}
     </ul>
   </div>
-  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" data-pop-group>
+  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5" data-pop-group>
     {brands.filter((b) => !b.group).map((b) => (
-      <li class="brand-card relative flex h-24 items-center justify-center overflow-hidden rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
+      <li class="brand-card relative last:col-span-2 sm:last:col-span-1 flex h-24 items-center justify-center overflow-hidden rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
         <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-14 w-auto max-w-full object-contain" loading="lazy" />
       </li>
     ))}
