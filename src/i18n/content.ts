@@ -168,7 +168,6 @@ const ko = {
       { file: 'kakaotalk-qr', alt: '카카오톡 QR 코드. 카카오톡으로 스캔해 주세요' },
       { file: 'wechat-qr', alt: '위챗 QR 코드. 위챗으로 스캔해 주세요' },
     ],
-    emailLabel: '이메일로 문의하기',
   },
   footer: {
     company: '주식회사 창 · CHANG CO., LTD.',
@@ -336,7 +335,6 @@ const zh: typeof ko = {
       { file: 'kakaotalk-qr', alt: 'KakaoTalk 二维码，请使用 KakaoTalk 扫码添加' },
       { file: 'wechat-qr', alt: '微信二维码，请使用微信扫码添加' },
     ],
-    emailLabel: '邮件咨询',
   },
   footer: {
     company: 'CHANG CO., LTD.',
