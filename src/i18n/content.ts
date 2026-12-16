@@ -157,7 +157,7 @@ const ko = {
   },
   contact: {
     eyebrow: 'CONTACT',
-    title: '한국 브랜드의 중국 성장, 창과 함께 시작하세요',
+    title: '한국 브랜드의 /중국 성장, 창과 함께 시작하세요',
     cta: '협업 문의하기',
     channelsLabel: '연락 방법',
     officesLabel: '업무 거점',
@@ -165,6 +165,7 @@ const ko = {
     mailDesc: '협업 제안이나 문의 내용을 메일로 보내 주세요. 확인 후 담당자가 회신드립니다.',
     copy: '주소 복사',
     copied: '복사됨',
+    openMail: '메일 앱으로 열기',
     offices: [
       { region: 'KOREA HQ', name: 'CHANG CO., LTD.' },
       { region: 'HONG KONG', name: 'KNB COMMERCIAL HK CO., LIMITED' },
@@ -322,7 +323,7 @@ const zh: typeof ko = {
     eyebrow: 'WHY CHANG',
     title: '为什么选择 CHANG',
     items: [
-      { icon: 'globe', title: '韩国 · 香港 · 上海自营网点', desc: '当地分公司直接运营，响应迅速、执行精准' },
+      { icon: 'globe', title: '韩国·香港·上海 自营网点', desc: '当地分公司直接运营，响应迅速、执行精准' },
       { icon: 'layers', title: '一站式服务', desc: '总代理、经销、TP、推广到医疗旅游，由一个团队负责' },
       { icon: 'chart', title: '数据驱动运营', desc: '分渠道月度报告，透明共享' },
       { icon: 'target', title: '结果导向的长期合作', desc: '共同制定目标，对结果负责' },
@@ -338,6 +339,7 @@ const zh: typeof ko = {
     mailDesc: '欢迎通过邮件发送合作提案或咨询内容，我们将尽快回复。',
     copy: '复制邮箱',
     copied: '已复制',
+    openMail: '用邮件应用打开',
     offices: [
       { region: 'KOREA HQ', name: 'CHANG CO., LTD.' },
       { region: 'HONG KONG', name: 'KNB COMMERCIAL HK CO., LIMITED' },

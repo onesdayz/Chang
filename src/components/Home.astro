@@ -382,9 +382,14 @@ import StairArt from './StairArt.astro';
           <p class="mt-4 text-sm leading-relaxed text-white/60">{c.contact.mailDesc}</p>
           <div class="mt-auto pt-6">
             <p class="contact-mail__addr">{CONTACT_EMAIL}</p>
-            <button type="button" class="btn-shine mt-5 inline-flex items-center gap-2 rounded-full bg-brand py-3 pr-5 pl-4 font-semibold transition hover:bg-brand-dark" data-copy={CONTACT_EMAIL} data-copied-label={c.contact.copied}>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+            <button type="button" class="btn-shine inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3 pr-5 pl-4 sm:w-auto font-semibold transition hover:bg-brand-dark" data-copy={CONTACT_EMAIL} data-copied-label={c.contact.copied}>
               <Icon name="copy" class="size-5" data-copy-icon /><Icon name="check" class="hidden size-5" data-check-icon /><span data-copy-label>{c.contact.copy}</span>
             </button>
+            <a href={`mailto:${CONTACT_EMAIL}`} class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/30 px-5 py-3 sm:w-auto font-semibold text-white/85 transition hover:bg-white hover:text-navy-900">
+              <Icon name="mail" class="size-5" />{c.contact.openMail}
+            </a>
+            </div>
             <p class="sr-only" aria-live="polite" data-copy-status></p>
           </div>
         </div>
