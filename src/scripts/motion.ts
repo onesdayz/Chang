@@ -98,18 +98,27 @@ if (!reduced) {
     });
   }
 
-  // ---------- 키네틱 타이포 띠 ----------
+  // ---------- 키네틱 타이포 띠: 스크롤 방향과 상관없이 항상 오른쪽으로 흐름 ----------
+  // 평소에는 천천히 오른쪽으로 흐르고, 스크롤하면(위·아래 모두) 스크롤 속도만큼 빨라짐.
+  // 같은 문구 8번 반복이므로 한 묶음 폭(scrollWidth / 8)만큼 가면 처음 위치로 되돌려 끊김 없이 이어짐.
   $$('[data-marquee]').forEach((el) => {
-    const dir = Number(el.dataset.marquee) || -1;
-    // 같은 문구 8번 반복. 띠가 화면을 지나는 동안 전체 길이의 12%(데스크톱 약 1,260px)만큼 흐름.
-    // xPercent 는 요소 폭(=화면 폭) 기준이라 이동량이 작았음 → 실제 글자 길이(scrollWidth) 기준으로 이동
-    const travel = () => el.scrollWidth * 0.12;
-    gsap.fromTo(el, { x: () => (dir < 0 ? 0 : -travel()) }, {
-      x: () => (dir < 0 ? -travel() : 0), ease: 'none', invalidateOnRefresh: true,
-      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
+    const unit = () => el.scrollWidth / 8;
+    let x = -unit() * 2;
+    let boost = 0;
+    const setX = gsap.quickSetter(el, 'x', 'px');
+    const st = ScrollTrigger.create({
+      trigger: el, start: 'top bottom', end: 'bottom top',
+      onUpdate: (self) => { boost = Math.min(Math.abs(self.getVelocity()) / 60, 40); },
+    });
+    gsap.ticker.add((_t, dt) => {
+      if (!st.isActive) return;
+      const u = unit();
+      x += (0.6 + boost) * (dt / 16.67);
+      boost *= 0.9;
+      if (x >= -u) x -= u;
+      setX(x);
     });
   });
-
 
   // ---------- 대형 윤곽 글자: 스크롤에 따라 크게 가로 이동 ----------
   $$('[data-ghost]').forEach((el) => {
@@ -128,12 +137,12 @@ if (!reduced) {
     });
   });
 
-  // ---------- 지명 띠: 스크롤 속도만큼 기울어짐 ----------
+  // ---------- 지명 띠: 스크롤 속도만큼 진행 방향(오른쪽)으로 기울어짐 ----------
   $$('[data-marquee]').forEach((el) => {
     const skew = gsap.quickTo(el, 'skewX', { duration: 0.5, ease: 'power3' });
     ScrollTrigger.create({
       trigger: el, start: 'top bottom', end: 'bottom top',
-      onUpdate: (self) => skew(gsap.utils.clamp(-12, 12, self.getVelocity() / -150)),
+      onUpdate: (self) => skew(-gsap.utils.clamp(0, 12, Math.abs(self.getVelocity()) / 150)),
       onLeave: () => skew(0), onLeaveBack: () => skew(0),
     });
   });

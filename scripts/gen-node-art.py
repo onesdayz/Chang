@@ -89,7 +89,7 @@ b+=s
 cx,cy=P(30,-34,60)
 coin=(f'<g class="na-layer" style="--d:1.6"><g class="na-float">'
   f'<g class="na-spin-wrap" transform="translate({cx:.1f} {cy:.1f})">'
-  f'<g class="na-orbit"><circle r="22" fill="none" stroke="#2f6bec" stroke-width="2" stroke-dasharray="6 6"/><path d="M 22 -8 l 4 7 l -8 0 z" fill="#2f6bec"/><path d="M -22 8 l -4 -7 l 8 0 z" fill="#f05a1a"/></g>'
+  f'<g class="na-orbit"><circle r="22" fill="none" stroke="#2f6bec" stroke-width="2" stroke-dasharray="6 6"/><path d="M 22.8 0.1 L 24.1 -10.6 L 16.4 -8.5 Z" fill="#2f6bec"/><path d="M -22.8 -0.1 L -24.1 10.6 L -16.4 8.5 Z" fill="#f05a1a"/></g>'
   f'<g class="na-coin"><circle r="14" fill="#f05a1a"/><circle r="10.5" fill="#ff8a52"/>'
   f'<text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="inherit">$</text></g>'
   f'</g></g></g>')
