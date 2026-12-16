@@ -1,0 +1,12 @@
+---
+// 큰 제목 줄바꿈: 문구 속 '/' 로 나눈 구(句)를 한 덩어리(inline-block)로 묶어서,
+// 줄이 바뀌어야 하면 구 사이에서만 바뀌게 함. 한 구가 화면보다 길면 그 안에서만 줄바꿈(max-width: 100%).
+// 예) '한국 브랜드의 /중국 성장,' → [한국 브랜드의] [중국 성장,]
+interface Props { text: string }
+const { text } = Astro.props;
+const parts = text.split('/').map((seg) => {
+  const m = seg.match(/^(\s*)([\s\S]*?)(\s*)$/)!;
+  return { lead: m[1], body: m[2], trail: m[3] };
+});
+---
+{parts.map((p, i) => <>{p.lead}{p.body && <span class="phrase">{p.body}</span>}{p.trail}{i < parts.length - 1 && !p.trail && <wbr />}</>)}

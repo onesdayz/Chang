@@ -26,7 +26,7 @@ const ko = {
   about: {
     eyebrow: 'ABOUT US',
     title: '회사 소개',
-    headline: ['한국의 좋은 브랜드를', '중국 소비자에게, 가장 확실하게'],
+    headline: ['한국의 좋은 브랜드를', '중국 소비자에게, /가장 확실하게'],
     body: '주식회사 창은 한국과 중국을 잇는 종합 비즈니스 파트너입니다. B2B 총판·대리점, 중국 온라인 TP(공식몰 운영대행), 마케팅·홍보, 외국인 환자유치까지 원스톱으로 제공합니다.',
     points: [
       { icon: 'globe', title: '한국·홍콩·상하이 3개 거점' },
@@ -43,7 +43,7 @@ const ko = {
     more: '사업 분야 보기',
   },
   network: {
-    display: ['세 개의 거점,', '하나의 팀으로 움직입니다'],
+    display: ['세 개의 거점,', '하나의 팀으로 /움직입니다'],
     eyebrow: 'OUR NETWORK',
     title: '그룹 네트워크',
     nodes: [
@@ -124,7 +124,7 @@ const ko = {
     ],
   },
   process: {
-    display: ['시작부터 성과까지,', '다섯 단계로'],
+    display: ['시작부터 /성과까지,', '다섯 단계로'],
     eyebrow: 'HOW WE WORK',
     title: '협업 프로세스',
     steps: [
@@ -157,7 +157,7 @@ const ko = {
   },
   contact: {
     eyebrow: 'CONTACT',
-    title: '한국 브랜드의 /중국 성장, 창과 함께 시작하세요',
+    title: '한국 브랜드의 /중국 성장, 창과 함께 /시작하세요',
     cta: '협업 문의하기',
     channelsLabel: '연락 방법',
     officesLabel: '업무 거점',
@@ -199,7 +199,7 @@ const zh: typeof ko = {
   about: {
     eyebrow: 'ABOUT US',
     title: '公司简介',
-    headline: ['让优质韩国品牌，', '精准触达中国消费者'],
+    headline: ['让优质韩国品牌，', '精准触达/中国消费者'],
     body: 'CHANG 是连接韩中两国的综合商务合作伙伴，提供 B2B 总代理及经销、中国线上代运营（TP）、营销推广与赴韩医疗旅游等一站式服务。',
     points: [
       { icon: 'globe', title: '韩国 · 香港 · 上海 三地布局' },
@@ -215,7 +215,7 @@ const zh: typeof ko = {
     more: '查看业务领域',
   },
   network: {
-    display: ['三地联动，', '一个团队协同运营'],
+    display: ['三地联动，', '一个团队/协同运营'],
     eyebrow: 'OUR NETWORK',
     title: '韩国 · 香港 · 上海 三地联动',
     nodes: [
@@ -296,7 +296,7 @@ const zh: typeof ko = {
     ],
   },
   process: {
-    display: ['从起步到成果，', '五个步骤'],
+    display: ['从起步/到成果，', '五个步骤'],
     eyebrow: 'HOW WE WORK',
     title: '合作流程',
     steps: [
@@ -309,7 +309,7 @@ const zh: typeof ko = {
     caption: '签约后每月共同复盘业绩、优化策略',
   },
   brands: {
-    display: ['与 CHANG 合作的', '品牌伙伴'],
+    display: ['与 CHANG /合作的', '品牌伙伴'],
     eyebrow: 'OUR PARTNERS',
     title: '合作品牌',
     caption: '众多韩国品牌正与 CHANG 携手在中国市场成长',
@@ -331,7 +331,7 @@ const zh: typeof ko = {
   },
   contact: {
     eyebrow: 'CONTACT',
-    title: '携手 CHANG，开启韩国品牌的/中国增长之路',
+    title: '携手 CHANG，开启/韩国品牌的/中国增长之路',
     cta: '合作咨询',
     channelsLabel: '联系方式',
     officesLabel: '业务据点',
