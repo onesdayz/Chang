@@ -395,16 +395,18 @@ p, li, dd, dt { text-wrap-style: pretty; }
 
 /* 문의: 3개 거점 카드 + 카드 위를 잇는 경로선 */
 .office-track { position: relative; }
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .office-track::before { content: ""; position: absolute; top: calc(1.75rem + 1.25rem); left: 3.5rem; right: 3.5rem; height: 0; border-top: 1.5px dashed rgb(255 255 255 / .22); pointer-events: none; }
 }
-.office-card { position: relative; display: flex; flex-direction: column; border-radius: 1.5rem; padding: 1.75rem; background: linear-gradient(160deg, #353a42, #2a2e35 60%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 30px 60px -40px rgb(0 0 0 / .8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
+.office-card { position: relative; display: flex; flex-direction: column; border-radius: 1.5rem; padding: 1.75rem; background: linear-gradient(160deg, #353a42, #2a2e35 60%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 30px 60px -40px rgb(0 0 0 / .8); transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
 .office-card::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; border-radius: 1.5rem 1.5rem 0 0; background: linear-gradient(90deg, var(--color-blue), transparent 70%); opacity: .9; }
 .office-card--warm::after { background: linear-gradient(90deg, var(--color-brand), transparent 70%); }
 .office-card:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2), 0 40px 70px -40px rgb(0 0 0 / .9); }
 .office-card__node { position: relative; z-index: 1; display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border-radius: 999px; background: var(--color-blue); font-size: .8rem; font-weight: 800; box-shadow: 0 0 0 6px rgb(47 107 236 / .18); }
 .office-card--warm .office-card__node { background: var(--color-brand); box-shadow: 0 0 0 6px rgb(240 90 26 / .2); }
 @media (prefers-reduced-motion: reduce) { .office-card { transition: none; } }
+/* 640~767px: 거점 카드 3장을 한 줄에 두므로 안쪽 여백을 줄임 */
+@media (min-width: 640px) and (max-width: 767px) { .office-card { padding: 1.25rem; } .node-art { height: 9rem; } }
 
 /* 중국어 긴 문장: 구두점에서만 줄을 바꿔 단어가 갈라지지 않게 */
 :lang(zh) .cta-title > span { word-break: keep-all; overflow-wrap: break-word; }
@@ -444,15 +446,17 @@ main :is(h1, h2, h3, p, li, dt, dd, span) { overflow-wrap: break-word; }
 .contact-group-label::after { content: ""; flex: 1; height: 1px; background: rgb(255 255 255 / .12); }
 .contact-channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .contact-channels > .contact-mail { grid-column: 1 / -1; }
-@media (min-width: 640px) { .contact-channels { grid-template-columns: repeat(2, minmax(0, 12rem)); } }
-@media (min-width: 1024px) {
-  .contact-channels { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 13rem)); gap: 1.5rem; }
+/* 640px 이상: 이메일 카드와 QR 두 장을 한 줄에. 이메일이 남는 폭을 모두 차지해 빈 공간이 생기지 않게 */
+@media (min-width: 640px) {
+  .contact-channels { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 9.5rem)); }
   .contact-channels > .contact-mail { grid-column: auto; }
 }
+@media (min-width: 768px) { .contact-channels { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 11rem)); gap: 1.25rem; } }
+@media (min-width: 1024px) { .contact-channels { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 13rem)); gap: 1.5rem; } }
 .contact-qr { margin: 0; border-radius: 1.25rem; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -40px rgb(0 0 0 / .8); align-self: start; }
 .contact-qr img { display: block; width: 100%; height: auto; }
-.contact-mail { position: relative; overflow: hidden; display: flex; flex-direction: column; border-radius: 1.5rem; padding: 1.5rem 1.25rem; background: linear-gradient(160deg, #353a42, #2a2e35 60%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 30px 60px -40px rgb(0 0 0 / .8); }
+.contact-mail { container-type: inline-size; position: relative; overflow: hidden; display: flex; flex-direction: column; border-radius: 1.5rem; padding: 1.5rem 1.25rem; background: linear-gradient(160deg, #353a42, #2a2e35 60%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 30px 60px -40px rgb(0 0 0 / .8); }
 @media (min-width: 640px) { .contact-mail { padding: 1.75rem; } }
 .contact-mail::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--color-brand), transparent 70%); }
 .contact-mail__icon { display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border-radius: 999px; background: var(--color-brand); box-shadow: 0 0 0 6px rgb(240 90 26 / .2); }
-.contact-mail__addr { font-size: clamp(1.25rem, 6.2vw, 2.4rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: break-word; user-select: all; }
+.contact-mail__addr { font-size: clamp(1.25rem, 8.6cqi, 2.4rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: break-word; user-select: all; }
