@@ -56,7 +56,7 @@
 | 문의 제목 | `.cta-title` | `clamp(2.125rem, 6vw + .5rem, 5.6rem)` | 800, `-0.04em`, 행간 1.08 | 문의 섹션 |
 | 섹션 대제목 | `.display-title` | `clamp(1.9rem, 5.2vw + .2rem, 4.6rem)` | 800, `-0.04em`, 행간 1.1 | 각 섹션 큰 제목 |
 | 소개 문장 | `.split-statement` | `clamp(1.75rem, 4.2vw + .3rem, 3.6rem)` | 800, `-0.035em` | 회사소개 두 톤 문장 |
-| 큰 숫자 | `.stat-num` | `clamp(3.5rem, 7vw, 6rem)` | 숫자 고정폭 | 3 / 4 / 5단계 / 13+ |
+| 큰 숫자 | `.stat-num` | `clamp(3.5rem, 7vw, 6rem)` | 숫자 고정폭 | 3 / 4 / 5단계 / 11+ |
 | 카드 제목 | `text-xl`~`2xl` | 20~24px | 700 | 거점·사업 카드 |
 | 본문 | 기본 / `md:text-lg` | 16~18px | 400, 행간 relaxed | 설명 |
 | 보조 설명 | `text-sm` | 14px | 400 | 카드 안 설명 |
