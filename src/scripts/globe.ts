@@ -205,6 +205,10 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
   const tmp = new Vector3();
   const start = performance.now();
 
+  const cards = labels.map((el) => el.querySelector<HTMLElement>('.globe-label__card'));
+  let hostLeft = host.getBoundingClientRect().left;
+  window.addEventListener('resize', () => { hostLeft = host.getBoundingClientRect().left; }, { passive: true });
+
   function placeLabels() {
     labels.forEach((el, i) => {
       const a = anchors[i];
@@ -216,6 +220,15 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
       const x = (tmp.x * 0.5 + 0.5) * w;
       const y = (-tmp.y * 0.5 + 0.5) * h;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      // 좁은 화면: 이름표 카드가 화면 밖으로 잘리지 않게 안쪽으로 밀어 넣음 (점 위치는 그대로)
+      const card = cards[i];
+      if (card) {
+        const cw = card.offsetWidth;
+        const side = el.dataset.side;
+        const left = hostLeft + x + (side === 'left' ? -14 - cw : side === 'up' ? -cw / 2 : 14);
+        const shift = Math.min(0, window.innerWidth - 8 - (left + cw)) + Math.max(0, 8 - left);
+        card.style.translate = shift ? `${shift.toFixed(1)}px 0` : '';
+      }
       el.style.opacity = String(Math.max(0, Math.min(1, (facing - 0.2) * 4)) * labelAlpha);
     });
   }
