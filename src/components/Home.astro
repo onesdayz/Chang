@@ -427,9 +427,9 @@ import StairArt from './StairArt.astro';
     <div>
       <img src={url('/images/logos/chang-white.png')} alt="CHANG" width="455" height="138" class="h-7 w-auto" loading="lazy" />
       <p class="mt-4">{c.footer.company}</p>
-      <address class="mt-3 not-italic leading-relaxed">
+      <address class="mt-3 not-italic leading-relaxed" data-words>
         <span class="sr-only">{c.footer.addressLabel}: </span>
-        <span class="block">{officeAddress.ko.map((part) => [<span class="whitespace-nowrap">{part}</span>, " "])}</span>
+        <span class="block">{officeAddress[lang].map((part) => [<span class="whitespace-nowrap">{part}</span>, " "])}</span>
         <span class="block">{officeAddress.en.map((part) => [<span class="whitespace-nowrap">{part}</span>, " "])}</span>
       </address>
       <p class="mt-3"><span class="whitespace-nowrap">© {year} CHANG CO., LTD.</span> <span class="whitespace-nowrap">All rights reserved.</span></p>
