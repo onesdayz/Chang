@@ -16,7 +16,8 @@ const SITES: Site[] = [
 ];
 // 루트: 송도→홍콩, 홍콩→상하이, 송도→상하이
 const ROUTES: [number, number][] = [[0, 1], [1, 2], [0, 2]];
-const FOCUS = { lat: 13, lon: 117 };
+// 세 거점(위도 22~37°)의 가운데쯤이 지구본 정면 중앙에 오도록 맞춤
+const FOCUS = { lat: 27, lon: 120 };
 const CAM_Z_WIDE = 3.1; // 데스크톱: 지구본을 크게(화면 밖으로 일부 잘림)
 const CAM_Z_SQUARE = 3.7; // 모바일: 지구본 전체가 보이게
 
@@ -68,7 +69,7 @@ export function createGlobe(host: HTMLElement, labels: HTMLElement[], opts: { an
   scene.add(tilt);
   const focus = toVec(FOCUS.lat, FOCUS.lon);
   const baseSpin = -Math.atan2(focus.x, focus.z);
-  const baseTilt = (FOCUS.lat * Math.PI) / 180 * 0.85;
+  const baseTilt = (FOCUS.lat * Math.PI) / 180;
   spin.rotation.y = baseSpin;
   tilt.rotation.x = baseTilt;
 
