@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 import Phrases from './Phrases.astro';
 import { type Lang, useTranslations } from '../i18n/ui';
-import { content, brands, CONTACT_EMAIL } from '../i18n/content';
+import { content, brands, CONTACT_EMAIL, officeAddress } from '../i18n/content';
 import { url } from '../lib/url';
 
 interface Props { lang: Lang }
@@ -427,7 +427,12 @@ import StairArt from './StairArt.astro';
     <div>
       <img src={url('/images/logos/chang-white.png')} alt="CHANG" width="455" height="138" class="h-7 w-auto" loading="lazy" />
       <p class="mt-4">{c.footer.company}</p>
-      <p class="mt-1"><span class="whitespace-nowrap">© {year} CHANG CO., LTD.</span> <span class="whitespace-nowrap">All rights reserved.</span></p>
+      <address class="mt-3 not-italic leading-relaxed">
+        <span class="sr-only">{c.footer.addressLabel}: </span>
+        <span class="block">{officeAddress.ko.map((part) => [<span class="whitespace-nowrap">{part}</span>, " "])}</span>
+        <span class="block">{officeAddress.en.map((part) => [<span class="whitespace-nowrap">{part}</span>, " "])}</span>
+      </address>
+      <p class="mt-3"><span class="whitespace-nowrap">© {year} CHANG CO., LTD.</span> <span class="whitespace-nowrap">All rights reserved.</span></p>
     </div>
     <!-- 모바일: 3칸 2줄로 고르게, 태블릿 이상: 한 줄 -->
     <nav class="grid grid-cols-3 gap-x-4 gap-y-3 md:flex md:flex-wrap md:gap-x-5 md:gap-y-2">

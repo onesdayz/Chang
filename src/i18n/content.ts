@@ -178,6 +178,7 @@ const ko = {
   },
   footer: {
     company: '주식회사 창 · CHANG CO., LTD.',
+    addressLabel: '주소',
   },
 };
 
@@ -352,7 +353,14 @@ const zh: typeof ko = {
   },
   footer: {
     company: 'CHANG CO., LTD.',
+    addressLabel: '地址',
   },
+};
+
+// 본사 주소 (한·중 페이지 공통). 배열 한 칸은 줄바꿈 없이 묶이는 단위
+export const officeAddress = {
+  ko: ['인천광역시 연수구', '인천타워대로 323,', '송도센트로드 A동 1901호'],
+  en: ['Rm 1901,', 'Songdo Centroad Bldg. A,', '323, Incheon tower-daero,', 'Yeonsu-gu, Incheon, 22007,', 'Republic of Korea'],
 };
 
 // 협업 브랜드 로고 (출처: 회사소개서 2027 '협업 브랜드' 페이지). 파일: public/images/brands/
