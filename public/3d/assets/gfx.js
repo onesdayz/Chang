@@ -191,11 +191,12 @@
     '  o = vec4(mix(col, fogCol(-v), fogAmt(uCam, vW, uFog))*OUTK, 1.0); }'
   ].join('\n');
 
+  /* 부품마다 값이 하나인 것(크기·색·재질)은 flat 으로 넘긴다. 보간하면 픽셀마다 끝자리가 달라져 창문 난수(hash21)가 매 프레임 바뀌며 지글거린다. */
   SRC.vsMesh = [
     'layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;',
     'layout(location=2) in mat4 iM; layout(location=6) in vec4 iCol; layout(location=7) in vec4 iPar;',
     'uniform mat4 uVP;',
-    'out vec3 vW; out vec3 vN; out vec3 vL; out vec3 vLN; out vec3 vS; out vec4 vCol; out vec4 vPar;',
+    'out vec3 vW; out vec3 vN; out vec3 vL; out vec3 vLN; flat out vec3 vS; flat out vec4 vCol; flat out vec4 vPar;',
     'void main(){',
     '  vec4 w = iM*vec4(aPos,1.0); vW = w.xyz;',
     '  vec3 s = vec3(length(iM[0].xyz), length(iM[1].xyz), length(iM[2].xyz));',
@@ -204,7 +205,7 @@
   ].join('\n');
   /* 재질: 0 도장 철재 · 1 건물 외벽(창) · 2 컨테이너 · 3 발광 · 4 부두 바닥 · 5 선체 · 6 암석 · 7 화물 상자 */
   SRC.fsMesh = ENV + '\n' + [
-    'in vec3 vW; in vec3 vN; in vec3 vL; in vec3 vLN; in vec3 vS; in vec4 vCol; in vec4 vPar; out vec4 o;',
+    'in vec3 vW; in vec3 vN; in vec3 vL; in vec3 vLN; flat in vec3 vS; flat in vec4 vCol; flat in vec4 vPar; out vec4 o;',
     'uniform vec3 uCam, uKeyDir, uKeyCol, uAmbSky, uAmbGnd, uLamp;',
     'uniform float uFog, uLit, uClip, uWet, uEm;',
     'uniform int uNL; uniform vec4 uPL[NL]; uniform vec3 uPC[NL];',
@@ -495,13 +496,15 @@
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x + 0.03))/(x*(2.43*x + 0.59) + 0.14), 0.0, 1.0); }',
     'void main(){',
     '  vec2 c = vU - 0.5; float r2 = dot(c, c);',
-    '  vec3 col = vec3(0.0);',
-    '  for(int i = 0; i < 5; i++){', // 이동할 때의 방사형 잔상 + 가장자리 색 번짐
-    '    float k = 1.0 - (float(i)/4.0)*uMotion*0.07*(0.3 + r2*3.0);',
-    '    vec2 u = 0.5 + c*k;',
-    '    col += vec3(texture(uT, 0.5 + (u - 0.5)*(1.0 + r2*0.002)).r, texture(uT, u).g, texture(uT, 0.5 + (u - 0.5)*(1.0 - r2*0.002)).b);',
+    '  vec3 col = vec3(texture(uT, 0.5 + c*(1.0 + r2*0.002)).r, texture(uT, vU).g, texture(uT, 0.5 + c*(1.0 - r2*0.002)).b);', // 가장자리 색 번짐
+    // 이동할 때의 방사형 잔상: 표본 간격이 약 1.5px 을 넘지 않게 길이를 제한해, 창틀·외곽선이 여러 겹으로 갈라져 보이지 않게 함
+    '  if(uMotion > 0.01){',
+    '    float px = length(c*uRes), len = min(px*uMotion*0.022*(0.3 + r2*3.0), 16.0);',
+    '    vec2 d = c/max(px, 1.0)*len; vec3 acc = vec3(0.0);',
+    '    for(int i = 0; i < 12; i++) acc += texture(uT, vU + d*((float(i) + 0.5)/12.0 - 0.5)).rgb;',
+    '    col = mix(col, acc/12.0, smoothstep(0.01, 0.2, uMotion));',
     '  }',
-    '  col = col/(5.0*OUTK) + texture(uBloom, vU).rgb*uBloomK;',
+    '  col = col/OUTK + texture(uBloom, vU).rgb*uBloomK;',
     '  col *= uExpo * (1.0 - smoothstep(0.14, 0.9, r2)*0.36);',
     '  col = aces(col);',
     '  col = mix(col, col*col*(3.0 - 2.0*col), 0.06);',
