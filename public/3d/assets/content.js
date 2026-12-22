@@ -6,7 +6,7 @@
   var EMAIL = 'kimch@changcorp.kr';
 
   var ko = {
-    meta: { home: '처음으로', menu: '메뉴', prev: '이전 구간', next: '다음 구간', scroll: 'SCROLL', skip: '건너뛰기', basic: '기본 버전' },
+    meta: { home: '처음으로', menu: '메뉴', prev: '이전 구간', next: '다음 구간', scroll: 'SCROLL', skip: '건너뛰기', basic: '기본 버전', v3d: '3D 버전' },
     nav: { about: '회사소개', affiliates: '계열사', business: '사업영역', process: '협업 프로세스', brands: '협업 브랜드', contact: '문의' },
     sections: ['출항', '회사 소개', '그룹 네트워크', '계열사', '사업 분야', '협업 프로세스', '협업 브랜드', '왜 창인가', '문의'],
     hud: { loc: '현재 위치', hdg: '침로', spd: '속력', boot: '항로를 준비하고 있습니다', hint: '스크롤 · 방향키 · 스와이프로 항해하세요' },
@@ -171,7 +171,7 @@
   };
 
   var zh = {
-    meta: { home: '返回首页', menu: '菜单', prev: '上一站', next: '下一站', scroll: 'SCROLL', skip: '跳过', basic: '标准版' },
+    meta: { home: '返回首页', menu: '菜单', prev: '上一站', next: '下一站', scroll: 'SCROLL', skip: '跳过', basic: '标准版', v3d: '3D 版' },
     nav: { about: '公司简介', affiliates: '集团成员', business: '业务领域', process: '合作流程', brands: '合作品牌', contact: '联系我们' },
     sections: ['启航', '公司简介', '三地联动', '集团成员', '业务领域', '合作流程', '合作品牌', '为什么选择 CHANG', '联系我们'],
     hud: { loc: '当前位置', hdg: '航向', spd: '航速', boot: '正在准备航线', hint: '滚动 · 方向键 · 滑动即可航行' },
