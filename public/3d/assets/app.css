@@ -53,11 +53,14 @@ body[data-station="hero"] .fx::before { background: linear-gradient(90deg, rgba(
 .lang a.is-on, .lang a:hover { color: #fff; }
 .lang i { width: 1px; height: 10px; background: rgba(255, 255, 255, .3); }
 .lang a.is-on { font-weight: 700; }
-/* 기본 버전으로 전환: 넓은 화면은 상단 언어 전환 옆, 좁은 화면은 하단 조작 버튼 옆 */
-.ver { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: #fff; color: #061f3a; font-size: 12px; line-height: 16px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 14px rgba(2, 6, 12, .4); transition: background .25s, color .25s; }
-.ver:hover { background: var(--amber); }
-.ver .ic { width: 14px; height: 14px; stroke-width: 2; }
-.ver--bot { display: none; }
+/* 기본 | 3D 버전 전환: 모든 화면에서 하단 이동 버튼 왼쪽. 모양은 언어 전환(.lang)과 같게 */
+.ver { display: flex; align-items: center; padding: 0 4px; margin-right: 6px; border: 1px solid rgba(255, 255, 255, .34); border-radius: 99px; background: rgba(5, 14, 30, .58); }
+.ver > a, .ver > span { position: relative; display: flex; align-items: center; justify-content: center; width: 36px; height: 32px; color: rgba(226, 236, 255, .62); transition: color .25s; }
+.ver > a::after { content: ""; position: absolute; inset: -6px; }
+.ver > a:hover, .ver > .is-on { color: #fff; }
+.ver > i { width: 1px; height: 12px; background: rgba(255, 255, 255, .3); }
+.ver .ic { width: 16px; height: 16px; stroke-width: 1.8; }
+.ver .is-on .ic { stroke-width: 2.2; }
 .burger { display: none; width: 36px; height: 36px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(5, 14, 30, .4); flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .burger i { width: 16px; height: 1.6px; background: #fff; transition: transform .3s, opacity .3s; }
 .menu-open .burger i:nth-child(1) { transform: translateY(5.6px) rotate(45deg); }
@@ -365,8 +368,7 @@ noscript { position: fixed; inset: auto 0 0 0; z-index: 60; padding: 16px; text-
   .nav { position: fixed; top: calc(var(--top) + 4px); right: 12px; flex-direction: column; gap: 0; padding: 8px; width: 192px; height: auto; align-items: stretch; border-radius: 12px; background: rgba(8, 12, 20, .95); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .25s, transform .25s, visibility 0s linear .25s; }
   .menu-open .nav { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
   .nav button { padding: 8px 12px; text-align: left; font-size: 14px; line-height: 20px; border-radius: 8px; }
-  .ver--top { display: none; }
-  .ver--bot { display: inline-flex; min-height: 36px; padding: 5px 13px; }
+  .ver { margin-right: 0; }
   .hud-count em { display: none; } /* 구간 이름은 패널 제목에 이미 있어, 그 자리에 버전 전환 버튼을 둠 */
   .nav button::after { display: none; }
   .nav button.is-on { background: rgba(255, 255, 255, .1); }
@@ -496,7 +498,7 @@ noscript { position: fixed; inset: auto 0 0 0; z-index: 60; padding: 16px; text-
   .flight em { font-size: 10.5px; letter-spacing: .36em; }
 }
 @media (max-width: 359px) {
-  .ver--bot .ic { display: none; }
+  .hud-ctl { gap: 6px; }
   .ctl { width: 38px; height: 38px; }
 }
 @media (min-width: 900px) and (max-height: 760px) {

@@ -18,11 +18,6 @@ const nav = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] 
       {nav.map((key) => <a href={`${prefix}/#${key}`} class="transition hover:text-brand">{t(`nav.${key}`)}</a>)}
     </nav>
     <div class="flex items-center gap-3">
-      <!-- 3D 버전 전환: 640px 이상은 여기, 그보다 좁으면 화면 오른쪽 아래 -->
-      <a href={url3d} class="hidden items-center gap-1.5 rounded-full bg-navy-900 px-3 py-[5px] text-xs font-bold whitespace-nowrap text-white transition hover:bg-blue sm:inline-flex">
-        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
-        {t('version.3d')}
-      </a>
       <div class="flex items-center rounded-full border border-neutral-300 px-3 py-1 text-xs">
         {Object.entries(languages).map(([code, label], i) => (
           <>
@@ -46,10 +41,16 @@ const nav = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] 
     </div>
   </div>
 </header>
-<a href={url3d} class="fixed right-4 bottom-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full bg-navy-900 px-4 text-sm font-bold whitespace-nowrap text-white shadow-lg ring-1 ring-white/25 sm:hidden">
-  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
-  {t('version.3d')}
-</a>
+<!-- 기본 | 3D 버전 전환: 언어 전환과 같은 구성의 작은 아이콘 버튼. 모든 화면에서 오른쪽 아래 (3D 버전은 public/3d/assets/app.js) -->
+<div class="fixed right-4 bottom-4 z-40 flex items-center rounded-full border border-neutral-300 bg-white/90 px-1 shadow-sm backdrop-blur sm:right-6 sm:bottom-5">
+  <span class="flex h-8 w-9 items-center justify-center text-navy-900" role="img" aria-label={t('version.basic')} title={t('version.basic')}>
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></svg>
+  </span>
+  <span class="h-3 w-px bg-neutral-300"></span>
+  <a href={url3d} class="relative flex h-8 w-9 items-center justify-center text-neutral-400 transition after:absolute after:-inset-1.5 hover:text-neutral-700" aria-label={t('version.3d')} title={t('version.3d')}>
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+  </a>
+</div>
 <script>
   // 모바일 메뉴: 항목을 누르면 닫기
   document.querySelectorAll('header details nav a').forEach((a) =>

@@ -142,11 +142,12 @@
     var navKeys = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'];
     // 기본 버전으로 돌아가는 버튼. PC 에서 파일로 열었을 때(file://)는 공개 주소로 연결
     var basicUrl = (location.protocol === 'file:' ? 'https://onesdayz.github.io/Chang/' : '../') + (lang === 'zh' ? 'zh/' : '');
-    function toBasic(cls) { return '<a class="ver ' + cls + '" href="' + basicUrl + '" data-basic>' + ic('layout') + '<span>' + c.meta.basic + '</span></a>'; }
+    // 언어 전환과 같은 구성: 기본 | 3D 아이콘을 나란히 두고 현재 버전을 밝게 표시
+    var verHtml = '<div class="ver"><a href="' + basicUrl + '" data-basic aria-label="' + c.meta.basic + '" title="' + c.meta.basic + '">' + ic('layout') + '</a><i></i><span class="is-on" role="img" aria-label="' + c.meta.v3d + '" title="' + c.meta.v3d + '">' + ic('box') + '</span></div>';
     $('#hud-top').innerHTML = [
       '<button class="logo" data-go="hero" aria-label="' + c.meta.home + '"><img src="images/logos/chang-white.png" alt="CHANG" width="455" height="138"></button>',
       '<nav class="nav" aria-label="' + c.meta.menu + '">' + navKeys.map(function (k) { return '<button data-go="' + k + '" data-sec="' + ST[idx(k)].sec + '">' + c.nav[k] + '</button>'; }).join('') + '</nav>',
-      '<div class="top-r">' + toBasic('ver--top') + '<div class="lang"><a href="index.html"' + (lang === 'ko' ? ' class="is-on" aria-current="true"' : '') + ' hreflang="ko" data-lang>KR</a><i></i><a href="zh.html"' + (lang === 'zh' ? ' class="is-on" aria-current="true"' : '') + ' hreflang="zh-Hans" data-lang>中文</a></div>',
+      '<div class="top-r"><div class="lang"><a href="index.html"' + (lang === 'ko' ? ' class="is-on" aria-current="true"' : '') + ' hreflang="ko" data-lang>KR</a><i></i><a href="zh.html"' + (lang === 'zh' ? ' class="is-on" aria-current="true"' : '') + ' hreflang="zh-Hans" data-lang>中文</a></div>',
       '<button class="burger" aria-label="' + c.meta.menu + '" aria-expanded="false"><i></i><i></i><i></i></button></div>'
     ].join('');
 
@@ -160,7 +161,7 @@
       '<g class="mm-ship"><circle r="6.5" class="pulse"/><circle r="2.6"/></g></svg>',
       '<dl class="readout"><div><dt>' + c.hud.loc + '</dt><dd class="ro-loc">—</dd></div><div><dt>POS</dt><dd class="ro-pos">—</dd></div></dl></div>',
       '<div class="hud-count"><p><b class="cnt-n">01</b><span>/ ' + pad(NSEC) + '</span><em class="cnt-name"></em></p><div class="segs">' + SEC_FIRST.map(function (_, i) { return '<i data-seg="' + i + '"></i>'; }).join('') + '</div></div>',
-      '<div class="hud-ctl">' + toBasic('ver--bot') + '<span class="hint">' + c.hud.hint + '</span><button class="ctl" data-step-nav="-1" aria-label="' + c.meta.prev + '">' + ic('up') + '</button><button class="ctl ctl--next" data-step-nav="1" aria-label="' + c.meta.next + '">' + ic('down') + '</button></div>'
+      '<div class="hud-ctl"><span class="hint">' + c.hud.hint + '</span>' + verHtml + '<button class="ctl" data-step-nav="-1" aria-label="' + c.meta.prev + '">' + ic('up') + '</button><button class="ctl ctl--next" data-step-nav="1" aria-label="' + c.meta.next + '">' + ic('down') + '</button></div>'
     ].join('');
 
     $('#hud-dots').innerHTML = SEC_FIRST.map(function (si, i) { return '<button data-go="' + ST[si].id + '" data-sec="' + i + '" aria-label="' + c.sections[i] + '"><span>' + c.sections[i] + '</span><i></i></button>'; }).join('');
