@@ -22,3 +22,6 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# 빌드 직전에 복사되는 3D 버전 폰트 (scripts/copy-3d-fonts.mjs)
+public/3d/fonts/

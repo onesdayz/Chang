@@ -6,6 +6,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const prefix = url(lang === 'ko' ? '' : `/${lang}`);
+const url3d = url(lang === 'ko' ? '/3d/' : `/3d/${lang}.html`); // 3D 버전 (public/3d)
 const nav = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] as const;
 ---
 <header class="sticky top-0 z-50 border-b border-neutral-200/70 bg-white/85 backdrop-blur">
@@ -17,6 +18,11 @@ const nav = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] 
       {nav.map((key) => <a href={`${prefix}/#${key}`} class="transition hover:text-brand">{t(`nav.${key}`)}</a>)}
     </nav>
     <div class="flex items-center gap-3">
+      <!-- 3D 버전 전환: 640px 이상은 여기, 그보다 좁으면 화면 오른쪽 아래 -->
+      <a href={url3d} class="hidden items-center gap-1.5 rounded-full bg-navy-900 px-3 py-[5px] text-xs font-bold whitespace-nowrap text-white transition hover:bg-blue sm:inline-flex">
+        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+        {t('version.3d')}
+      </a>
       <div class="flex items-center rounded-full border border-neutral-300 px-3 py-1 text-xs">
         {Object.entries(languages).map(([code, label], i) => (
           <>
@@ -40,6 +46,10 @@ const nav = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'] 
     </div>
   </div>
 </header>
+<a href={url3d} class="fixed right-4 bottom-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full bg-navy-900 px-4 text-sm font-bold whitespace-nowrap text-white shadow-lg ring-1 ring-white/25 sm:hidden">
+  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+  {t('version.3d')}
+</a>
 <script>
   // 모바일 메뉴: 항목을 누르면 닫기
   document.querySelectorAll('header details nav a').forEach((a) =>
