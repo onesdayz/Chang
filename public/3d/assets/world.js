@@ -469,6 +469,24 @@
   var FLIP = trs(0, 0, 0, 0, 0, 0, 1, -1, 1), shipM = new Float32Array(16), sf = {}, lastT = 0, dynPL = [], cand = [];
   var PLp = new Float32Array(24 * 4), PLc = new Float32Array(24 * 3), nPL = 0, shipU = [0, 0, 0, -1, 0, 90];
 
+  /* 시간 누적 안티에일리어싱용: 화면이 프레임당 몇 px 움직였는지 재어, 거의 멈춰 있을 때만 누적하고 그만큼만 픽셀 안에서 자리를 흔듦 */
+  var VPu = new Float32Array(16), VPp = new Float32Array(16), still = 0, jN = 0, jx = 0, jy = 0;
+  var JIT = [[-0.125, -0.375], [0.375, -0.125], [-0.375, 0.125], [0.125, 0.375]]; // 픽셀 안의 네 자리
+  function accumulate(st) {
+    var e = st.eye, t = st.tgt, dl = Math.hypot(t[0] - e[0], t[1] - e[1], t[2] - e[2]) * 0.6, w = canvas.width / 2, h = canvas.height / 2, mv = 0, i;
+    VPu.set(VP);
+    for (i = -1; i <= 1; i++) {
+      var k = i * dl * cam.th * 0.8, x = e[0] + cam.f[0] * dl + (cam.r[0] * W.asp + cam.u[0]) * k, y = e[1] + cam.f[1] * dl + (cam.r[1] * W.asp + cam.u[1]) * k, z = e[2] + cam.f[2] * dl + (cam.r[2] * W.asp + cam.u[2]) * k;
+      var a = VPu[3] * x + VPu[7] * y + VPu[11] * z + VPu[15], b = VPp[3] * x + VPp[7] * y + VPp[11] * z + VPp[15];
+      if (!(b > 0.1)) { mv = 99; break; }
+      mv = Math.max(mv, Math.hypot(((VPu[0] * x + VPu[4] * y + VPu[8] * z + VPu[12]) / a - (VPp[0] * x + VPp[4] * y + VPp[8] * z + VPp[12]) / b) * w, ((VPu[1] * x + VPu[5] * y + VPu[9] * z + VPu[13]) / a - (VPp[1] * x + VPp[5] * y + VPp[9] * z + VPp[13]) / b) * h));
+    }
+    VPp.set(VPu);
+    var s = 1 - Math.max(0, Math.min(1, (mv - 0.15) / 0.85)); s = s * s * (3 - 2 * s);
+    still = s; jN = (jN + 1) % 4; jx = JIT[jN][0] * s / w; jy = JIT[jN][1] * s / h;
+    proj[8] -= jx; proj[9] -= jy; mul(proj, view, VP); mul(VP, FLIP, VPr);
+  }
+
   function camera(st) {
     var e = st.eye, t = st.tgt, f = norm3([t[0] - e[0], t[1] - e[1], t[2] - e[2]]);
     var r = norm3([-f[2], 0, f[0]]), u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
@@ -579,7 +597,7 @@
   W.render = function (st) {
     if (!W.ok) return;
     var dt = Math.min(0.1, Math.max(0, st.time - lastT)); lastT = st.time;
-    calcEnv(st.dawn); camera(st); dynamic(st, dt); selectLights(st);
+    calcEnv(st.dawn); camera(st); accumulate(st); dynamic(st, dt); selectLights(st);
     var t = st.time, eye = st.eye, u, T = G.resizeTargets(canvas.width, canvas.height, Q.ms, Q.refl), doRefl = eye[1] < 700;
     gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
 
@@ -588,7 +606,7 @@
     gl.uniform3fv(u.uKeyDir, env.keyDir); gl.uniform3fv(u.uKeyCol, env.keyc);
     gl.uniform3fv(u.uAmbSky, env.ambS); gl.uniform3fv(u.uAmbGnd, env.ambG); gl.uniform3fv(u.uLamp, env.lamp);
     gl.uniform1f(u.uFog, st.fog * HAZE); gl.uniform1f(u.uLit, env.lit); gl.uniform1f(u.uWet, 1.0); gl.uniform1f(u.uEm, env.gain * env.gain);
-    gl.uniform1i(u.uNL, nPL); gl.uniform4fv(u.uPL, PLp); gl.uniform3fv(u.uPC, PLc);
+    gl.uniform1f(u.uPxK, 2 * cam.th / T.h); gl.uniform1i(u.uNL, nPL); gl.uniform4fv(u.uPL, PLp); gl.uniform3fv(u.uPC, PLc);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(u.uAtlas, 0);
 
     // ① 수면에 비칠 장면(위아래를 뒤집어 그림)
@@ -606,7 +624,7 @@
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
     gl.useProgram(P.sky.p); u = P.sky.u; setEnv(P.sky, t);
     gl.uniform3fv(u.uF, cam.f); gl.uniform3fv(u.uR, cam.r); gl.uniform3fv(u.uU, cam.u);
-    gl.uniform2f(u.uTan, cam.th * W.asp, cam.th); gl.uniform2f(u.uShift, st.shx || 0, st.shy || 0); gl.uniform1f(u.uMoon, env.moon);
+    gl.uniform2f(u.uTan, cam.th * W.asp, cam.th); gl.uniform2f(u.uShift, (st.shx || 0) + jx, (st.shy || 0) + jy); gl.uniform1f(u.uMoon, env.moon);
     gl.bindVertexArray(G.fsVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
@@ -651,13 +669,13 @@
     gl.bindVertexArray(null); gl.depthMask(true); gl.disable(gl.BLEND);
 
     // ③ 후처리
-    G.post({ expo: env.expo, bloom: 0.3, time: t, motion: Math.min(1, (st.speed || 0) / 420) });
+    G.post({ still: still, expo: env.expo, bloom: 0.3, time: t, motion: Math.min(1, (st.speed || 0) / 420) });
   };
 
   /* 3D 좌표 → 화면 좌표 (공간에 붙는 표지용) */
   W.project = function (p, o) {
     o = o || {};
-    var x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];
+    var x = VPu[0] * p[0] + VPu[4] * p[1] + VPu[8] * p[2] + VPu[12], y = VPu[1] * p[0] + VPu[5] * p[1] + VPu[9] * p[2] + VPu[13], w = VPu[3] * p[0] + VPu[7] * p[1] + VPu[11] * p[2] + VPu[15];
     o.vis = w > 1;
     o.x = (x / w * 0.5 + 0.5) * W.w; o.y = (1 - (y / w * 0.5 + 0.5)) * W.h; o.w = w;
     return o;

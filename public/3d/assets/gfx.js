@@ -195,11 +195,14 @@
   SRC.vsMesh = [
     'layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;',
     'layout(location=2) in mat4 iM; layout(location=6) in vec4 iCol; layout(location=7) in vec4 iPar;',
-    'uniform mat4 uVP;',
+    'uniform mat4 uVP; uniform float uPxK;',
     'out vec3 vW; out vec3 vN; out vec3 vL; out vec3 vLN; flat out vec3 vS; flat out vec4 vCol; flat out vec4 vPar;',
     'void main(){',
-    '  vec4 w = iM*vec4(aPos,1.0); vW = w.xyz;',
-    '  vec3 s = vec3(length(iM[0].xyz), length(iM[1].xyz), length(iM[2].xyz));',
+    '  vec3 s = vec3(length(iM[0].xyz), length(iM[1].xyz), length(iM[2].xyz)), p = aPos;',
+    // 난간·창틀·버팀대처럼 가늘고 긴 부재는 화면에서 1.5px 보다 얇아지면 끊겨 보이므로 최대 2.5배까지 굵게 그림
+    '  float lg = max(s.x, max(s.y, s.z)), md = s.x + s.y + s.z - lg - min(s.x, min(s.y, s.z));',
+    '  if(md < lg*0.125) p *= mix(clamp(vec3(1.5*uPxK*(uVP*(iM*vec4(aPos,1.0))).w)/s, 1.0, 2.5), vec3(1.0), step(vec3(lg*0.5), s));',
+    '  vec4 w = iM*vec4(p,1.0); vW = w.xyz;',
     '  vS = s; vL = aPos*s; vLN = aNor; vN = normalize(mat3(iM)*(aNor/(s*s)));',
     '  vCol = iCol; vPar = iPar; gl_Position = uVP*w; }'
   ].join('\n');
@@ -492,7 +495,7 @@
     ' + (texture(uT, vU + vec2(-1.0, 1.0)*uPx).rgb + texture(uT, vU + vec2(1.0, 1.0)*uPx).rgb + texture(uT, vU + vec2(-1.0, -1.0)*uPx).rgb + texture(uT, vU + vec2(1.0, -1.0)*uPx).rgb)*2.0;' +
     ' o = vec4(c/12.0*uK + texture(uAdd, vU).rgb, 1.0); }';
   SRC.fsFinal = [
-    'in vec2 vU; out vec4 o; uniform sampler2D uT, uBloom; uniform float uExpo, uBloomK, uTime, uMotion; uniform vec2 uRes;',
+    'in vec2 vU; out vec4 o; uniform sampler2D uT, uBloom; uniform float uExpo, uBloomK, uMotion; uniform vec2 uRes;',
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x + 0.03))/(x*(2.43*x + 0.59) + 0.14), 0.0, 1.0); }',
     'void main(){',
     '  vec2 c = vU - 0.5; float r2 = dot(c, c);',
@@ -510,9 +513,28 @@
     '  col = mix(col, col*col*(3.0 - 2.0*col), 0.06);',
     '  col = col*0.985 + vec3(0.0035, 0.0045, 0.0065);', // 공기 중에 퍼진 빛: 가장 어두운 곳을 아주 조금 띄움
     '  col = pow(col, vec3(1.0/2.2));',
-    '  float gr = fract(sin(dot(gl_FragCoord.xy + fract(uTime)*91.7, vec2(12.9898, 78.233)))*43758.5453) - 0.5;',
-    '  o = vec4(col + gr*0.014, 1.0); }'
+    '  o = vec4(col, 1.0); }'
   ].join('\n');
+  /* 시간 누적 안티에일리어싱: 픽셀 안의 네 자리를 돌아가며 그린 최근 네 프레임을 똑같은 비중으로 평균 내고(그래서 자리 흔듦 자체는 보이지 않음)
+     이전 결과와 한 번 더 섞어, 천천히 흔들리는 카메라에서 가는 선이 계단처럼 끊기며 떨리는 것을 없앰.
+     상하좌우 이웃의 색 범위로 제한해 움직이는 사람·화면의 잔상을 막음. uW 는 지난 세 프레임의 비중(카메라가 움직이면 0) */
+  SRC.fsTaa = [
+    'in vec2 vU; out vec4 o; uniform sampler2D uT, uF1, uF2, uF3, uHist; uniform vec2 uPx; uniform vec3 uW; uniform float uKeep;',
+    'vec3 av(vec2 u){ return (textureLod(uT, u, 0.0).rgb + textureLod(uF1, u, 0.0).rgb*uW.x + textureLod(uF2, u, 0.0).rgb*uW.y + textureLod(uF3, u, 0.0).rgb*uW.z)/(1.0 + uW.x + uW.y + uW.z); }',
+    'void main(){',
+    '  if(uW.x <= 0.0){ o = vec4(textureLod(uT, vU, 0.0).rgb, 1.0); return; }',
+    '  vec3 c = av(vU);',
+    '  if(uKeep > 0.0){',
+    '    vec3 lo = c, hi = c, s;',
+    '    s = av(vU + vec2(uPx.x, 0.0)); lo = min(lo, s); hi = max(hi, s); s = av(vU - vec2(uPx.x, 0.0)); lo = min(lo, s); hi = max(hi, s);',
+    '    s = av(vU + vec2(0.0, uPx.y)); lo = min(lo, s); hi = max(hi, s); s = av(vU - vec2(0.0, uPx.y)); lo = min(lo, s); hi = max(hi, s);',
+    '    c = mix(c, clamp(textureLod(uHist, vU, 0.0).rgb, lo, hi), uKeep);',
+    '  }',
+    '  o = vec4(c, 1.0); }'
+  ].join('\n');
+  SRC.fsOut = 'in vec2 vU; out vec4 o; uniform sampler2D uT; uniform float uTime; void main(){' +
+    ' float gr = fract(sin(dot(gl_FragCoord.xy + fract(uTime)*91.7, vec2(12.9898, 78.233)))*43758.5453) - 0.5;' +
+    ' o = vec4(textureLod(uT, vU, 0.0).rgb + gr*0.014, 1.0); }';
   G.SRC = SRC;
 
   /* ───────── GL 도우미 ───────── */
@@ -674,9 +696,9 @@
 
   /* ───────── 그리는 대상(프레임버퍼)과 후처리 ───────── */
   var T = { w: 0, h: 0, bloom: [] }, HDR = false, P = {}, fsVao;
-  function mkTex(w, h, mip) {
+  function mkTex(w, h, mip, ldr) {
     var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texStorage2D(gl.TEXTURE_2D, mip ? Math.max(1, Math.floor(Math.log2(Math.max(w, h))) - 2) : 1, HDR ? gl.RGBA16F : gl.RGBA8, w, h);
+    gl.texStorage2D(gl.TEXTURE_2D, mip ? Math.max(1, Math.floor(Math.log2(Math.max(w, h))) - 2) : 1, HDR && !ldr ? gl.RGBA16F : gl.RGBA8, w, h);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
@@ -690,16 +712,17 @@
   function kill(o) { if (!o) return; if (o.f) gl.deleteFramebuffer(o.f); if (o.t) gl.deleteTexture(o.t); if (o.rb) gl.deleteRenderbuffer(o.rb); if (o.rb2) gl.deleteRenderbuffer(o.rb2); }
   G.initPost = function (hdr) {
     HDR = hdr;
-    P.bright = G.program(SRC.vsPost, SRC.fsBright); P.down = G.program(SRC.vsPost, SRC.fsDown); P.fin = G.program(SRC.vsPost, SRC.fsFinal);
+    P.bright = G.program(SRC.vsPost, SRC.fsBright); P.down = G.program(SRC.vsPost, SRC.fsDown); P.fin = G.program(SRC.vsPost, SRC.fsFinal); P.taa = G.program(SRC.vsPost, SRC.fsTaa); P.out = G.program(SRC.vsPost, SRC.fsOut);
     var v = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     fsVao = gl.createVertexArray(); gl.bindVertexArray(fsVao); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0); gl.bindVertexArray(null);
     G.fsVao = fsVao;
   };
   G.resizeTargets = function (w, h, samples, reflDiv) {
     if (T.w === w && T.h === h && T.samples === samples && T.reflDiv === reflDiv) return T;
-    kill(T.ms); kill(T.scene); kill(T.refl); T.bloom.forEach(kill); T.bloom = [];
+    kill(T.ms); kill(T.scene); (T.fr || []).forEach(kill); kill(T.h0); kill(T.h1); kill(T.refl); T.bloom.forEach(kill); T.bloom = [];
     T.w = w; T.h = h; T.samples = samples; T.reflDiv = reflDiv; T.ms = null;
     T.scene = mkFbo(mkTex(w, h), w, h, !samples);
+    T.fr = [0, 1, 2, 3].map(function () { return mkFbo(mkTex(w, h, false, true), w, h, false); }); T.wt = [0, 0, 0]; T.drawn = false; T.h0 = mkFbo(mkTex(w, h), w, h, false); T.h1 = mkFbo(mkTex(w, h), w, h, false);
     if (samples) {
       var f = gl.createFramebuffer(), c = gl.createRenderbuffer(), d = gl.createRenderbuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, f);
@@ -725,7 +748,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.f : null); gl.viewport(0, 0, dst ? dst.w : gl.drawingBufferWidth, dst ? dst.h : gl.drawingBufferHeight);
     gl.useProgram(p.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src); gl.uniform1i(p.u.uT, 0); gl.uniform2f(p.u.uPx, px, py);
   }
-  /* 장면 → 밝은 부분 추출 → 단계별로 줄였다가 키우며 번짐 합성 → 톤매핑·비네트·그레인 → 화면 */
+  /* 장면 → 밝은 부분 추출 → 단계별로 줄였다가 키우며 번짐 합성 → 톤매핑·비네트 → 시간 누적 → 그레인 → 화면 */
   G.post = function (o) {
     var i, B = T.bloom, n = B.length;
     if (T.ms) {
@@ -743,11 +766,18 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     gl.disable(gl.BLEND);
-    pass(P.fin, null, T.scene.t, 0, 0);
+    var F = T.fr, a = o.still || 0, wt = T.wt; F.unshift(F.pop()); // F[0] 이 이번 프레임
+    wt = T.wt = [T.drawn ? a : 0, wt[0] * a, wt[1] * a]; T.drawn = true;
+    pass(P.fin, F[0], T.scene.t, 0, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B[0].t); gl.uniform1i(P.fin.u.uBloom, 1);
-    gl.uniform1f(P.fin.u.uExpo, o.expo); gl.uniform1f(P.fin.u.uBloomK, o.bloom / n); gl.uniform1f(P.fin.u.uTime, o.time); gl.uniform1f(P.fin.u.uMotion, o.motion || 0);
+    gl.uniform1f(P.fin.u.uExpo, o.expo); gl.uniform1f(P.fin.u.uBloomK, o.bloom / n); gl.uniform1f(P.fin.u.uMotion, o.motion || 0);
     gl.uniform2f(P.fin.u.uRes, T.w, T.h);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    pass(P.taa, T.h1, F[0].t, 1 / T.w, 1 / T.h);
+    [F[1], F[2], F[3], T.h0].forEach(function (b, n) { gl.activeTexture(gl.TEXTURE1 + n); gl.bindTexture(gl.TEXTURE_2D, b.t); gl.uniform1i(P.taa.u[['uF1', 'uF2', 'uF3', 'uHist'][n]], 1 + n); });
+    gl.uniform3f(P.taa.u.uW, wt[0], wt[1], wt[2]); gl.uniform1f(P.taa.u.uKeep, wt[2] * 0.8); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    pass(P.out, null, T.h1.t, 0, 0); gl.uniform1f(P.out.u.uTime, o.time); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    var h = T.h0; T.h0 = T.h1; T.h1 = h;
     gl.activeTexture(gl.TEXTURE0); gl.bindVertexArray(null); gl.depthMask(true);
   };
 })();
