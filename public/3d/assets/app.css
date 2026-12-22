@@ -452,12 +452,12 @@ noscript { position: fixed; inset: auto 0 0 0; z-index: 60; padding: 16px; text-
   .proc p { display: none; }
   .proc .is-on button { transform: none; }
   .proc-desc { display: block; margin-top: 8px; min-height: 4.6em; padding: 9px 12px; border-radius: 10px; background: var(--card); border: 1px solid rgba(255, 255, 255, .08); font-size: 13px; line-height: 1.45; color: var(--mute); }
-  /* 브랜드 */
+  /* 브랜드: 묶음(주요) 브랜드는 3칸 두 줄로 크게, 나머지는 한 줄로 작게 */
   .wall { margin-top: 10px; perspective: none; }
-  .wall__row { grid-template-columns: repeat(4, 1fr); gap: 5px; }
-  .wall__row--group { grid-template-columns: repeat(6, 1fr); margin: 0 0 5px; padding: 6px; gap: 4px; }
-  .wall li { height: 42px; padding: 6px; border-radius: 8px; transform: none; }
-  .wall__row--group li { height: 36px; padding: 5px 3px; }
+  .wall__row { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .wall__row--group { grid-template-columns: repeat(3, 1fr); margin: 0 0 5px; padding: 6px; }
+  .wall li { height: 36px; padding: 5px; border-radius: 8px; transform: none; }
+  .wall__row--group li { height: 50px; padding: 6px; }
   .wall li:hover { transform: none; }
   /* 왜 창인가 */
   .why { gap: 6px; }
