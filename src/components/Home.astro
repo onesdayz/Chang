@@ -291,19 +291,20 @@ import StairArt from './StairArt.astro';
     <h2 class="section-title display-title">{c.brands.display.map((l, i) => <span class={`block ${i === 0 ? 'text-neutral-400' : ''}`}><Phrases text={l} /></span>)}</h2>
     <p class="mt-4 text-neutral-600">{c.brands.caption}</p>
   </div>
-  <div class="mt-12 rounded-2xl bg-navy-50 p-4 md:p-6">
-    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-pop-group>
+  <!-- 모바일: 묶음(주요) 브랜드는 두 칸으로 크게, 나머지는 작게(3칸+2칸) 두어 크기 위계를 유지 -->
+  <div class="mt-12 rounded-2xl bg-navy-50 p-2.5 sm:p-4 md:p-6">
+    <ul class="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-3 lg:grid-cols-6" data-pop-group>
       {brands.filter((b) => b.group).map((b) => (
-        <li class="brand-card relative flex h-24 items-center justify-center overflow-hidden rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
-          <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-12 w-auto max-w-full object-contain" loading="lazy" />
+        <li class="brand-card relative flex h-24 items-center justify-center overflow-hidden rounded-xl bg-white p-2.5 sm:p-4 ring-1 ring-neutral-200 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
+          <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-16 sm:max-h-12 w-auto max-w-full object-contain" loading="lazy" />
         </li>
       ))}
     </ul>
   </div>
-  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5" data-pop-group>
+  <ul class="mt-3 grid grid-cols-6 gap-2 sm:mt-4 sm:gap-3 sm:grid-cols-5" data-pop-group>
     {brands.filter((b) => !b.group).map((b) => (
-      <li class="brand-card relative last:col-span-2 last:px-[calc(25%+1.1875rem)] sm:last:col-span-1 sm:last:px-4 flex h-24 items-center justify-center overflow-hidden rounded-xl bg-white p-4 ring-1 ring-neutral-200 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
-        <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-14 w-auto max-w-full object-contain" loading="lazy" />
+      <li class="brand-card relative col-span-2 nth-[n+4]:col-span-3 sm:col-span-1 sm:nth-[n+4]:col-span-1 flex h-18 sm:h-24 items-center justify-center overflow-hidden rounded-xl bg-white p-2.5 sm:p-4 ring-1 ring-neutral-200 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg" data-pop>
+        <img src={url(`/images/brands/${b.file}.png`)} alt={lang === 'ko' ? b.ko : b.en} class="max-h-10 w-auto max-w-[min(100%,22vw)] object-contain sm:max-h-14 sm:max-w-full" loading="lazy" />
       </li>
     ))}
   </ul>
