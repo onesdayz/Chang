@@ -478,7 +478,8 @@
     view[1] = u2[0]; view[5] = u2[1]; view[9] = u2[2]; view[13] = -(u2[0] * e[0] + u2[1] * e[1] + u2[2] * e[2]);
     view[2] = -f[0]; view[6] = -f[1]; view[10] = -f[2]; view[14] = f[0] * e[0] + f[1] * e[1] + f[2] * e[2];
     view[3] = view[7] = view[11] = 0; view[15] = 1;
-    var th = Math.tan(st.fov * PI / 360), near = 0.6, far = 16000, k;
+    // 높이 날 때는 가까운 면을 밀어 깊이 정밀도를 확보 (먼 건물의 띠 조명·바닥이 외벽과 겹쳐 깜빡이는 것을 막음)
+    var th = Math.tan(st.fov * PI / 360), near = Math.min(20, Math.max(0.6, (e[1] - 150) * 0.02)), far = 16000, k;
     for (k = 0; k < 16; k++) proj[k] = 0;
     proj[0] = 1 / (th * W.asp); proj[5] = 1 / th; proj[10] = (far + near) / (near - far); proj[11] = -1; proj[14] = 2 * far * near / (near - far);
     proj[8] = -(st.shx || 0); proj[9] = -(st.shy || 0);
