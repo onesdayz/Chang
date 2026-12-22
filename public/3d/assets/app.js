@@ -142,8 +142,8 @@
     var navKeys = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'];
     // 기본 버전으로 돌아가는 버튼. PC 에서 파일로 열었을 때(file://)는 공개 주소로 연결
     var basicUrl = (location.protocol === 'file:' ? 'https://onesdayz.github.io/Chang/' : '../') + (lang === 'zh' ? 'zh/' : '');
-    // 언어 전환과 같은 구성: 기본 | 3D 아이콘을 나란히 두고 현재 버전을 밝게 표시
-    var verHtml = '<div class="ver"><a href="' + basicUrl + '" data-basic aria-label="' + c.meta.basic + '" title="' + c.meta.basic + '">' + ic('layout') + '</a><i></i><span class="is-on" role="img" aria-label="' + c.meta.v3d + '" title="' + c.meta.v3d + '">' + ic('box') + '</span></div>';
+    // 기본 | 3D 아이콘을 나란히 두고 현재 버전을 밝게 표시. 전체가 버튼 하나
+    var verHtml = '<a class="ver" href="' + basicUrl + '" data-basic aria-label="' + c.meta.toBasic + '" title="' + c.meta.toBasic + '"><span>' + ic('layout') + '</span><i></i><span class="is-on">' + ic('box') + '</span></a>';
     $('#hud-top').innerHTML = [
       '<button class="logo" data-go="hero" aria-label="' + c.meta.home + '"><img src="images/logos/chang-white.png" alt="CHANG" width="455" height="138"></button>',
       '<nav class="nav" aria-label="' + c.meta.menu + '">' + navKeys.map(function (k) { return '<button data-go="' + k + '" data-sec="' + ST[idx(k)].sec + '">' + c.nav[k] + '</button>'; }).join('') + '</nav>',
