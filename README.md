@@ -23,7 +23,7 @@ npm run preview  # 빌드 결과 미리보기
 
 ```
 src/
-  pages/         index.astro (한국어 /), zh/index.astro (중국어 /zh/)
+  pages/         index.astro (한국어 /), zh/index.astro (중국어 /zh/), 404.astro (없는 주소 안내)
   layouts/       공통 레이아웃
   components/    Header, Home 등 화면 조각
   i18n/ui.ts     한국어·중국어 문구
@@ -45,7 +45,8 @@ public/          이미지, 파비콘 등 정적 파일
 ## 배포
 
 - `main`에 올리면 GitHub Actions가 GitHub Pages(https://onesdayz.github.io/Chang/)로 자동 배포합니다 (`.github/workflows/deploy-pages.yml`).
-- 다른 서버나 자체 도메인에 올릴 때는 `SITE_URL`, `BASE_PATH` 환경변수로 주소와 하위 경로를 정합니다. 둘 다 비우면 루트(`/`) 기준으로 빌드됩니다.
+- 정식 도메인(https://www.changcorp.kr)은 환경변수 없이 `npm run build`로 만든 `dist/`를 그대로 올리면 됩니다. Cloudflare Pages 설정: 프레임워크 Astro, 빌드 명령 `npm run build`, 출력 폴더 `dist`.
+- 다른 주소에 올릴 때는 `SITE_URL`(도메인), `BASE_PATH`(하위 경로) 환경변수로 바꿉니다.
 
 ## 참고
 

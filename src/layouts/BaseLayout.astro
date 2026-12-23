@@ -7,9 +7,12 @@ import { url } from '../lib/url';
 interface Props {
   lang: Lang;
   title?: string;
+  /** 검색에 노출하지 않을 페이지 (404 등) */
+  noindex?: boolean;
 }
-const { lang, title } = Astro.props;
+const { lang, title, noindex = false } = Astro.props;
 const t = useTranslations(lang);
+const pageUrl = new URL(url(lang === 'zh' ? '/zh/' : '/'), Astro.site);
 const htmlLang = lang === 'zh' ? 'zh-Hans' : 'ko';
 ---
 <!doctype html>
@@ -22,8 +25,16 @@ const htmlLang = lang === 'zh' ? 'zh-Hans' : 'ko';
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     <link rel="manifest" href={url('/site.webmanifest')} />
     <meta name="theme-color" content="#061f3a" />
-    <link rel="alternate" hreflang="ko" href={new URL(url('/'), Astro.site)} />
-    <link rel="alternate" hreflang="zh-Hans" href={new URL(url('/zh/'), Astro.site)} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <Fragment>
+        <link rel="canonical" href={pageUrl} />
+        <meta property="og:url" content={pageUrl} />
+        <link rel="alternate" hreflang="ko" href={new URL(url('/'), Astro.site)} />
+        <link rel="alternate" hreflang="zh-Hans" href={new URL(url('/zh/'), Astro.site)} />
+      </Fragment>
+    )}
     <meta name="description" content={t('site.description')} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={t('site.title')} />
