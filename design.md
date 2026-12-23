@@ -199,4 +199,4 @@
 - Astro + Tailwind CSS v4 + GSAP/ScrollTrigger + Lenis. three.js는 히어로 지구본에서만 필요할 때 불러옵니다.
 - 이미지: WebP, 큰/작은 두 크기, `loading="lazy"`, `decoding="async"`, 가로·세로 크기 지정.
 - 외부 CDN(폰트, 아이콘, 스크립트)을 쓰지 않습니다. 중국 본토 접속을 위해 모든 자원을 같은 서버에서 제공합니다.
-- 배포: `main` 에 병합하면 GitHub Pages(`https://onesdayz.github.io/Chang/`)로 자동 배포. 주소 하위 경로는 `BASE_PATH`, 도메인은 `SITE_URL` 환경 변수. 둘 다 비우면 정식 도메인 `https://www.changcorp.kr` 기준으로 빌드.
+- 배포: `main` 에 병합하면 Cloudflare Pages(`https://www.changcorp.kr`)로 자동 배포. 주소 하위 경로는 `BASE_PATH`, 도메인은 `SITE_URL` 환경 변수. 둘 다 비우면 정식 도메인 `https://www.changcorp.kr` 기준으로 빌드.

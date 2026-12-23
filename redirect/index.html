@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- changcorp.kr(www 없는 주소)로 들어온 접속자를 정식 주소로 보내는 페이지. GitHub Pages 에만 올라가고, 홈페이지 본체는 Cloudflare Pages 에 있음 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주식회사 창</title>
+<link rel="canonical" href="https://www.changcorp.kr/">
+<script>
+  // 뒤에 붙은 경로(/zh/, /3d/ 등)를 그대로 유지. 예전 테스트 주소의 /Chang 은 떼어 냄
+  location.replace('https://www.changcorp.kr' + (location.pathname.replace(/^\/chang(?=\/|$)/i, '') || '/') + location.search + location.hash);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://www.changcorp.kr/"></noscript>
+</head>
+<body>
+<p><a href="https://www.changcorp.kr/">www.changcorp.kr 로 이동 / 前往官网</a></p>
+</body>
+</html>
