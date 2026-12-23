@@ -1,8 +1,11 @@
-name: Deploy to GitHub Pages
+# 홈페이지 본체는 Cloudflare Pages 가 main 에서 자동 배포합니다.
+# 여기서는 changcorp.kr(www 없는 주소)을 www.changcorp.kr 로 보내는 페이지만 올립니다.
+name: Deploy apex redirect to GitHub Pages
 
 on:
   push:
     branches: [main]
+    paths: ['redirect/**', '.github/workflows/deploy-pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -19,18 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-        env:
-          SITE_URL: https://onesdayz.github.io
-          BASE_PATH: /Chang
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: redirect
 
   deploy:
     needs: build

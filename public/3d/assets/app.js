@@ -141,7 +141,7 @@
   function buildHud() {
     var navKeys = ['about', 'affiliates', 'business', 'process', 'brands', 'contact'];
     // 기본 버전으로 돌아가는 버튼. PC 에서 파일로 열었을 때(file://)는 공개 주소로 연결
-    var basicUrl = (location.protocol === 'file:' ? 'https://onesdayz.github.io/Chang/' : '../') + (lang === 'zh' ? 'zh/' : '');
+    var basicUrl = (location.protocol === 'file:' ? 'https://www.changcorp.kr/' : '../') + (lang === 'zh' ? 'zh/' : '');
     // 기본 | 3D 아이콘을 나란히 두고 현재 버전을 밝게 표시. 전체가 버튼 하나
     var verHtml = '<a class="ver" href="' + basicUrl + '" data-basic aria-label="' + c.meta.toBasic + '" title="' + c.meta.toBasic + '"><span>' + ic('layout') + '</span><i></i><span class="is-on">' + ic('box') + '</span></a>';
     $('#hud-top').innerHTML = [

@@ -30,6 +30,7 @@ src/
   scripts/       GSAP·Lenis 애니메이션
   styles/        Tailwind 전역 스타일
 public/          이미지, 파비콘 등 정적 파일
+redirect/        www 없는 주소를 정식 주소로 보내는 페이지
 ```
 
 ## 다국어
@@ -44,8 +45,8 @@ public/          이미지, 파비콘 등 정적 파일
 
 ## 배포
 
-- `main`에 올리면 GitHub Actions가 GitHub Pages(https://onesdayz.github.io/Chang/)로 자동 배포합니다 (`.github/workflows/deploy-pages.yml`).
-- 정식 도메인(https://www.changcorp.kr)은 환경변수 없이 `npm run build`로 만든 `dist/`를 그대로 올리면 됩니다. Cloudflare Pages 설정: 프레임워크 Astro, 빌드 명령 `npm run build`, 출력 폴더 `dist`.
+- 정식 주소는 https://www.changcorp.kr 입니다. `main`에 올리면 Cloudflare Pages가 자동으로 빌드·배포합니다 (빌드 명령 `npm run build`, 출력 폴더 `dist`, 환경변수 없음).
+- `changcorp.kr`(www 없는 주소)은 GitHub Pages에 올린 `redirect/` 페이지가 정식 주소로 보냅니다 (`.github/workflows/deploy-pages.yml`).
 - 다른 주소에 올릴 때는 `SITE_URL`(도메인), `BASE_PATH`(하위 경로) 환경변수로 바꿉니다.
 
 ## 참고
